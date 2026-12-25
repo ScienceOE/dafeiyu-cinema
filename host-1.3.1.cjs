@@ -16,7 +16,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
 const crypto = require('node:crypto')
-const { spawn, spawnSync } = require('node:child_process')
+const { spawn } = require('node:child_process')
 
 const API_PREFIX = '/dafeiyu-cinema/api'
 // Minimum retention for plugin-managed sign-in state. Chosen to sit inside
@@ -53,25 +53,36 @@ const POPUP_COMPAT_SCRIPT = `(() => {
       return (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password ? url.href : null
     } catch { return null }
   }
-  const originalOpen = window.open
   window.open = function (url) {
     const href = url === undefined || url === null || url === '' ? null : approved(String(url))
     if (href) { location.assign(href); return window }
-    return originalOpen ? originalOpen.call(window, 'about:blank', '_self') : window
+    return null
   }
   document.addEventListener('click', (event) => {
     const origin = event.target
     const anchor = origin && typeof origin.closest === 'function' ? origin.closest('a[href]') : null
     if (!anchor || !anchor.target || anchor.target === '_self') return
     const href = approved(anchor.href)
-    if (!href) return
     event.preventDefault()
     event.stopImmediatePropagation()
-    location.assign(href)
+    if (href) location.assign(href)
   }, true)
 })()`
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+
+async function fetchJsonWithTimeout(url, timeoutMs = 1500) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  timer.unref?.()
+  try {
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok) throw new Error('Browser control endpoint returned HTTP ' + response.status)
+    return await response.json()
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 function effectiveUntil(record) {
   const natural = !record.cookie.session && Number(record.cookie.expires) > 0 ? Number(record.cookie.expires) * 1000 : 0
@@ -153,13 +164,8 @@ class SecretBox {
     this.powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
   }
 
-  protect(buffer) {
-    if (process.platform === 'win32') {
-      const script = "Add-Type -AssemblyName System.Security; $s=[Console]::In.ReadToEnd(); $b=[Convert]::FromBase64String($s); $p=[System.Security.Cryptography.ProtectedData]::Protect($b,$null,[System.Security.Cryptography.DataProtectionScope]::CurrentUser); [Console]::Out.Write([Convert]::ToBase64String($p))"
-      const result = spawnSync(this.powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { input: buffer.toString('base64'), encoding: 'utf8', timeout: 8000, windowsHide: true, maxBuffer: 4 * 1024 * 1024 })
-      if (result.status !== 0 || !result.stdout || !result.stdout.trim()) throw new Error('Windows DPAPI protection failed')
-      return Buffer.from(result.stdout.trim(), 'base64')
-    }
+  async protect(buffer) {
+    if (process.platform === 'win32') return await this.runWindowsDPAPI('Protect', buffer, 'protection')
     const key = this.localKey()
     const nonce = crypto.randomBytes(12)
     const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce)
@@ -168,13 +174,8 @@ class SecretBox {
     return Buffer.concat([Buffer.from('DFY1'), nonce, cipher.getAuthTag(), ciphertext])
   }
 
-  unprotect(buffer) {
-    if (process.platform === 'win32') {
-      const script = "Add-Type -AssemblyName System.Security; $s=[Console]::In.ReadToEnd(); $b=[Convert]::FromBase64String($s); $p=[System.Security.Cryptography.ProtectedData]::Unprotect($b,$null,[System.Security.Cryptography.DataProtectionScope]::CurrentUser); [Console]::Out.Write([Convert]::ToBase64String($p))"
-      const result = spawnSync(this.powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { input: buffer.toString('base64'), encoding: 'utf8', timeout: 8000, windowsHide: true, maxBuffer: 4 * 1024 * 1024 })
-      if (result.status !== 0 || !result.stdout || !result.stdout.trim()) throw new Error('Windows DPAPI unprotection failed')
-      return Buffer.from(result.stdout.trim(), 'base64')
-    }
+  async unprotect(buffer) {
+    if (process.platform === 'win32') return await this.runWindowsDPAPI('Unprotect', buffer, 'unprotection')
     if (buffer.length < 28 || !buffer.subarray(0, 4).equals(Buffer.from('DFY1'))) throw new Error('Unsupported vault format')
     const decipher = crypto.createDecipheriv('aes-256-gcm', this.localKey(), buffer.subarray(4, 16))
     decipher.setAAD(Buffer.from('dafeiyu-cinema:cookie-vault:v1'))
@@ -182,15 +183,79 @@ class SecretBox {
     return Buffer.concat([decipher.update(buffer.subarray(32)), decipher.final()])
   }
 
+  /**
+   * Run DPAPI in an asynchronous child so a cookie snapshot never blocks the
+   * DSH Host event loop. The payload travels only over stdin; stdout and stderr
+   * are never logged, and errors expose no secret material.
+   */
+  async runWindowsDPAPI(operation, buffer, label) {
+    const script = `Add-Type -AssemblyName System.Security; $s=[Console]::In.ReadToEnd(); $b=[Convert]::FromBase64String($s); $p=[System.Security.Cryptography.ProtectedData]::${operation}($b,$null,[System.Security.Cryptography.DataProtectionScope]::CurrentUser); [Console]::Out.Write([Convert]::ToBase64String($p))`
+    const input = buffer.toString('base64')
+    const failure = () => new Error('Windows DPAPI ' + label + ' failed')
+    return await new Promise((resolve, reject) => {
+      let child
+      let timer
+      let settled = false
+      let stdout = ''
+      const finish = (error, value) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        if (error) reject(error)
+        else resolve(value)
+      }
+      try {
+        child = spawn(this.powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], {
+          windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
+        })
+      } catch {
+        reject(failure())
+        return
+      }
+      timer = setTimeout(() => {
+        try { child.kill() } catch {}
+        finish(new Error('Windows DPAPI ' + label + ' timed out'))
+      }, 8000)
+      timer.unref?.()
+      child.on('error', () => finish(failure()))
+      child.stdout.setEncoding('utf8')
+      child.stderr.setEncoding('utf8')
+      child.stderr.on('data', () => {})
+      child.stdout.on('data', chunk => {
+        stdout += chunk
+        if (stdout.length > 4 * 1024 * 1024) {
+          try { child.kill() } catch {}
+          finish(failure())
+        }
+      })
+      child.stdin.on('error', () => {})
+      child.on('close', code => {
+        if (code !== 0 || !stdout.trim()) { finish(failure()); return }
+        try { finish(null, Buffer.from(stdout.trim(), 'base64')) }
+        catch { finish(failure()) }
+      })
+      child.stdin.end(input)
+    })
+  }
+
   localKey() {
-    try {
-      const key = fs.readFileSync(this.keyPath)
+    let key
+    try { key = fs.readFileSync(this.keyPath) } catch (error) { if (error?.code !== 'ENOENT') throw error }
+    if (key) {
       if (key.length === 32) return key
-    } catch {}
+      throw new Error('The local vault key is invalid')
+    }
     fs.mkdirSync(this.directory, { recursive: true })
-    const key = crypto.randomBytes(32)
-    fs.writeFileSync(this.keyPath, key, { mode: 0o600 })
-    return key
+    const generated = crypto.randomBytes(32)
+    try {
+      fs.writeFileSync(this.keyPath, generated, { mode: 0o600, flag: 'wx' })
+      return generated
+    } catch (error) {
+      if (error?.code !== 'EEXIST') throw error
+      const existing = fs.readFileSync(this.keyPath)
+      if (existing.length === 32) return existing
+      throw new Error('The local vault key is invalid')
+    }
   }
 }
 
@@ -210,15 +275,31 @@ class CookieVault {
     this.lastSavedAt = 0
     this.lastHash = ''
     this.lastError = ''
+    this.loadFailed = false
   }
 
-  read(now = Date.now()) {
+  async read(now = Date.now()) {
     this.entries.clear()
     this.lastSavedAt = 0
+    this.lastHash = ''
+    this.lastError = ''
+    this.loadFailed = false
+    let encrypted
     try {
-      const decrypted = this.box.unprotect(fs.readFileSync(this.file))
+      encrypted = fs.readFileSync(this.file)
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        this.lastHash = this.contentHash(this.entries)
+        return true
+      }
+      this.lastError = 'The saved sign-in backup could not be opened.'
+      this.loadFailed = true
+      return false
+    }
+    try {
+      const decrypted = await this.box.unprotect(encrypted)
       const parsed = JSON.parse(decrypted.toString('utf8'))
-      if (parsed?.version !== 1 || !Array.isArray(parsed.cookies)) return
+      if (parsed?.version !== 1 || !Array.isArray(parsed.cookies)) throw new Error('Unsupported vault format')
       for (const record of parsed.cookies) {
         if (!record || typeof record.key !== 'string' || !record.cookie || typeof record.cookie.name !== 'string' || typeof record.cookie.value !== 'string') continue
         if (!/^[a-z0-9.-]+$/iu.test(record.cookie.domain || '')) continue
@@ -229,8 +310,14 @@ class CookieVault {
       }
       this.lastSavedAt = Number(parsed.savedAt) || now
       this.lastHash = this.contentHash(this.entries)
+      return true
     } catch (error) {
-      if (error && error.code !== 'ENOENT') this.lastError = 'The saved sign-in backup could not be opened.'
+      this.entries.clear()
+      this.lastSavedAt = 0
+      this.lastHash = ''
+      this.lastError = 'The saved sign-in backup could not be opened.'
+      this.loadFailed = true
+      return false
     }
   }
 
@@ -251,7 +338,11 @@ class CookieVault {
   }
 
   /** @param cookies raw CDP Storage.getCookies result. @returns true when the encrypted file changed. */
-  update(cookies, now = Date.now()) {
+  async update(cookies, now = Date.now()) {
+    // Never replace a backup that could not be opened. The Host retries read()
+    // on later snapshots; keeping the original file makes transient failures
+    // recoverable instead of turning them into permanent sign-in loss.
+    if (this.loadFailed) return false
     const next = new Map()
     for (const raw of cookies) {
       if (!raw || typeof raw.name !== 'string' || typeof raw.value !== 'string' || !raw.domain) continue
@@ -266,17 +357,25 @@ class CookieVault {
       const retainUntil = sameValue ? prior.retainUntil : now + RETENTION_MS
       next.set(key, { cookie: normalizeCookie(raw), firstSeen, retainUntil })
     }
-    this.entries = next
     // Compare cookie state without the observation timestamp. Otherwise every
     // five-second snapshot would rewrite the DPAPI file even when nothing changed.
     const hash = this.contentHash(next)
-    if (hash === this.lastHash) return false
+    if (hash === this.lastHash) {
+      this.lastError = ''
+      return false
+    }
     const plaintext = JSON.stringify({ version: 1, retentionDays: RETENTION_DAYS, savedAt: now, cookies: [...next.entries()].map(([key, value]) => ({ key, ...value })) })
-    const encrypted = this.box.protect(Buffer.from(plaintext, 'utf8'))
-    fs.mkdirSync(this.directory, { recursive: true })
-    const temporary = this.file + '.tmp'
-    fs.writeFileSync(temporary, encrypted, { mode: 0o600 })
-    fs.renameSync(temporary, this.file)
+    try {
+      const encrypted = await this.box.protect(Buffer.from(plaintext, 'utf8'))
+      fs.mkdirSync(this.directory, { recursive: true })
+      const temporary = this.file + '.tmp'
+      fs.writeFileSync(temporary, encrypted, { mode: 0o600 })
+      fs.renameSync(temporary, this.file)
+    } catch (error) {
+      this.lastError = 'The sign-in backup could not be saved.'
+      throw error
+    }
+    this.entries = next
     this.lastHash = hash
     this.lastSavedAt = now
     this.lastError = ''
@@ -315,8 +414,30 @@ class Cdp {
   static async connect(url, onEvent, onClose) {
     const socket = new WebSocket(url)
     await new Promise((resolve, reject) => {
-      socket.addEventListener('open', resolve, { once: true })
-      socket.addEventListener('error', () => reject(new Error('Browser control channel did not open')), { once: true })
+      let settled = false
+      let timer
+      const cleanup = () => {
+        clearTimeout(timer)
+        socket.removeEventListener('open', opened)
+        socket.removeEventListener('error', failed)
+        socket.removeEventListener('close', failed)
+      }
+      const settle = (error) => {
+        if (settled) return
+        settled = true
+        cleanup()
+        if (error) {
+          try { socket.close() } catch {}
+          reject(error)
+        } else resolve()
+      }
+      const opened = () => settle()
+      const failed = () => settle(new Error('Browser control channel did not open'))
+      timer = setTimeout(() => settle(new Error('Browser control channel timed out')), 5000)
+      timer.unref?.()
+      socket.addEventListener('open', opened)
+      socket.addEventListener('error', failed)
+      socket.addEventListener('close', failed)
     })
     return new Cdp(socket, onEvent, onClose)
   }
@@ -386,6 +507,11 @@ class CinemaHost {
     this.child = undefined
     this.browserInfo = undefined
     this.userAgent = undefined
+    this.restoreError = undefined
+    this.restoreMode = undefined
+    this.vaultReady = undefined
+    this.platformOps = new Map()
+    this.disposal = undefined
     this.starting = undefined
     this.disposed = false
     this.lastSnapshotAt = 0
@@ -394,11 +520,11 @@ class CinemaHost {
     this.vaultTimer = undefined
     this.exitHook = () => { try { this.child?.kill() } catch {} }
     this.runtimeDir = this.dataDir
-    this.vault.read()
   }
 
   start() {
     if (this.disposed) return
+    if (!this.vaultReady) this.vaultReady = this.vault.read().catch(() => false)
     process.once('exit', this.exitHook)
     this.heartbeat = setInterval(() => this.pingSubscribers(), 12000); this.heartbeat.unref?.()
     this.vaultTimer = setInterval(() => { if (this.cdp) void this.snapshotVault().catch(() => {}) }, 5000); this.vaultTimer.unref?.()
@@ -410,9 +536,16 @@ class CinemaHost {
 
   async ensureBrowser() {
     if (this.disposed) throw new Error('Cinema host is disposed')
+    if (!this.vaultReady) this.vaultReady = this.vault.read().catch(() => false)
+    await this.vaultReady.catch(() => {})
+    if (this.disposed) throw new Error('Cinema host is disposed')
     if (this.cdp && this.child && this.child.exitCode === null) return this.cdp
     if (this.starting) return this.starting
-    this.starting = this.launchBrowser().finally(() => { this.starting = undefined })
+    this.starting = this.launchBrowser().catch(error => {
+      if (error?.code === 'browser-missing') throw error
+      if (error?.code === 'browser-start-failed' || error?.code === 'host-disposed') throw error
+      throw Object.assign(new Error('The persistent browser failed to start'), { code: 'browser-start-failed', cause: error })
+    }).finally(() => { this.starting = undefined })
     return this.starting
   }
 
@@ -438,7 +571,18 @@ class CinemaHost {
         if (oldPort > 0) {
           const adopted = { pid: oldPid, exitCode: null, kill() { try { process.kill(oldPid) } catch {} } }
           this.child = adopted
-          return await this.connectBrowser(adopted, oldPid, oldPort)
+          try {
+            return await this.connectBrowser(adopted, oldPid, oldPort)
+          } catch (error) {
+            if (this.child === adopted) this.child = undefined
+            const stale = this.cdp
+            this.cdp = undefined
+            this.browserInfo = undefined
+            this.engine = undefined
+            this.restoreError = undefined
+            try { stale?.close() } catch {}
+            this.logger.warn('Dafeiyu Cinema: previous browser could not be reattached; starting a fresh one')
+          }
         }
       }
     } catch {}
@@ -451,56 +595,134 @@ class CinemaHost {
       '--disable-features=Translate,MediaRouter,OptimizationHints', '--autoplay-policy=no-user-gesture-required',
       '--window-size=1260,820', '--disable-session-crashed-bubble', '--hide-crash-restore-bubble', 'about:blank',
     ]
-    const child = spawn(executable, args, { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+    let child
+    try {
+      child = spawn(executable, args, { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+    } catch (error) {
+      throw Object.assign(new Error('Persistent browser could not start'), { code: 'browser-start-failed', cause: error })
+    }
+    // ChildProcess may report ENOENT/EACCES asynchronously. Without this
+    // listener Node raises an uncaught 'error' event and can terminate DSH.
+    let spawnError
+    child.on('error', error => { spawnError = error })
     let stderr = ''
     child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString()).slice(-4096) })
     this.child = child
-    const exitPromise = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })))
     child.once('exit', (code, signal) => {
       if (this.child === child) this.handleBrowserExit(child, code, signal)
     })
     let port
-    for (let i = 0; i < 180; i++) {
-      if (child.exitCode !== null) throw new Error('Persistent browser exited during startup (' + child.exitCode + ')')
-      try { port = Number(fs.readFileSync(portFile, 'utf8').split('\n')[0]) } catch {}
-      if (port > 0) break
-      await sleep(75)
-    }
-    if (!port) { try { child.kill() } catch {}; throw new Error('Persistent browser did not start') }
     try {
+      for (let i = 0; i < 180; i++) {
+        if (this.disposed) throw Object.assign(new Error('Cinema host is disposed'), { code: 'host-disposed' })
+        if (spawnError) break
+        if (child.exitCode !== null) throw new Error('Persistent browser exited during startup (' + child.exitCode + ')')
+        try { port = Number(fs.readFileSync(portFile, 'utf8').split('\n')[0]) } catch {}
+        if (port > 0) break
+        await sleep(75)
+      }
+      if (spawnError || !port) throw new Error(spawnError ? 'Persistent browser could not be started' : 'Persistent browser did not start')
+      if (this.disposed) throw Object.assign(new Error('Cinema host is disposed'), { code: 'host-disposed' })
       const cdp = await this.connectBrowser(child, child.pid, port)
+      if (this.disposed) {
+        cdp.close()
+        throw Object.assign(new Error('Cinema host is disposed'), { code: 'host-disposed' })
+      }
       try { fs.writeFileSync(pidFile, String(child.pid), { mode: 0o600 }) } catch {}
-      void exitPromise
       return cdp
     } catch (error) {
       try { child.kill() } catch {}
-      throw error
+      if (this.child === child) this.child = undefined
+      const stale = this.cdp
+      this.cdp = undefined
+      this.browserInfo = undefined
+      this.engine = undefined
+      this.restoreError = undefined
+      try { stale?.close() } catch {}
+      if (['browser-start-failed', 'browser-missing', 'host-disposed'].includes(error?.code)) throw error
+      throw Object.assign(new Error('Persistent browser failed to start'), { code: 'browser-start-failed', cause: error })
     }
   }
 
   async connectBrowser(child, pid, port) {
+    this.restoreError = undefined
+    // Normal startup: the shared vault is the source of truth across engine
+    // profiles and rollbacks. Late recovery after an unreadable vault is
+    // different: cookies already issued in this running browser may be newer.
+    this.restoreMode = this.vault.loadFailed ? 'merge' : 'vault'
     let version
     let lastError
     for (let i = 0; i < 25; i++) {
-      try { version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); if (version.webSocketDebuggerUrl) break } catch (error) { lastError = error }
+      try { version = await fetchJsonWithTimeout(`http://127.0.0.1:${port}/json/version`); if (version.webSocketDebuggerUrl) break } catch (error) { lastError = error }
       await sleep(120)
     }
     if (!version?.webSocketDebuggerUrl) throw new Error('Persistent browser control endpoint is unavailable')
+    let wsUrl
+    try {
+      wsUrl = new URL(version.webSocketDebuggerUrl)
+      const loopback = ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(wsUrl.hostname)
+      if (!loopback || !['ws:', 'wss:'].includes(wsUrl.protocol) || Number(wsUrl.port) !== Number(port)) throw new Error('Non-loopback control URL')
+    } catch { throw new Error('Persistent browser control endpoint is invalid') }
     const cdp = await Cdp.connect(version.webSocketDebuggerUrl, message => this.onCdpEvent(message), () => {
-      if (this.child && this.child.pid === pid && !this.disposed) this.handleBrowserExit(this.child, -1, 'connection closed')
+      if (this.child && this.child.pid === pid && !this.disposed) {
+        const lost = this.child
+        this.handleBrowserExit(lost, -1, 'connection closed')
+        try { lost.kill() } catch {}
+      }
     })
+    if (this.disposed) { cdp.close(); throw Object.assign(new Error('Cinema host is disposed'), { code: 'host-disposed' }) }
     this.cdp = cdp
     this.browserInfo = { product: version.Browser, protocolVersion: version['Protocol-Version'] || version.protocolVersion, pid }
-            this.engine = isEdgeBrowser(version) ? 'Microsoft Edge' : 'Google Chrome'
+    this.engine = isEdgeBrowser(version) ? 'Microsoft Edge' : 'Google Chrome'
     const versionText = version.Browser || version.userAgent || ''
     const match = /(?:Headless)?Chrome\/([0-9]+)/.exec(version.userAgent || '') || /\/([0-9]+)\./.exec(versionText)
     const major = match ? match[1] : '152'
     const platformToken = process.platform === 'darwin' ? 'Macintosh; Intel Mac OS X 10_15_7' : process.platform === 'linux' ? 'X11; Linux x86_64' : 'Windows NT 10.0; Win64; x64'
     this.userAgent = `Mozilla/5.0 (${platformToken}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`
-    try {
-      if (this.vault.entries.size) await cdp.send('Storage.setCookies', { cookies: this.vault.restoreParams() }, undefined, 8000)
-    } catch (error) { this.logger.warn('Dafeiyu Cinema: saved sign-in cookies could not be restored: ' + error.message) }
+    await this.restoreVaultIntoBrowser(cdp)
     return cdp
+  }
+
+  async restoreVaultIntoBrowser(cdp, mode = this.restoreMode || 'vault') {
+    if (!this.vault.entries.size) {
+      this.restoreError = undefined
+      if (!this.vault.loadFailed) this.restoreMode = undefined
+      return true
+    }
+    try {
+      const current = await cdp.send('Storage.getCookies', {}, undefined, 8000)
+      const existing = new Map((current.cookies || []).map(cookie => [keyOfCookie(cookie), cookie]))
+      const restored = this.vault.restoreParams()
+      const cookies = []
+      for (const cookie of restored) {
+        const present = existing.get(keyOfCookie(cookie))
+        if (!present) { cookies.push(cookie); continue }
+        const currentExpiry = present.session ? 0 : Number(present.expires) || 0
+        if (present.value !== cookie.value) {
+          // In normal startup the vault wins over a stale profile (for
+          // example an older Chrome profile after falling back from Edge).
+          // During late recovery, keep the newer value the live site issued.
+          if (mode === 'vault') cookies.push(cookie)
+          continue
+        }
+        // Same value: preserve current attributes and never shorten a longer
+        // site expiry. Only refresh a session/shorter-lived cookie to the
+        // retained expiry when the backup is authoritative or extends it.
+        if (mode === 'merge' && currentExpiry >= (Number(cookie.expires) || 0)) continue
+        const merged = normalizeCookie(present)
+        delete merged.session
+        merged.expires = Math.max(currentExpiry, Number(cookie.expires) || 0)
+        cookies.push(merged)
+      }
+      if (cookies.length) await cdp.send('Storage.setCookies', { cookies }, undefined, 8000)
+      this.restoreError = undefined
+      this.restoreMode = undefined
+      return true
+    } catch (error) {
+      this.restoreError = 'The saved sign-in backup could not be restored.'
+      this.logger.warn('Dafeiyu Cinema: saved sign-in cookies could not be restored: ' + error.message)
+      return false
+    }
   }
 
   handleBrowserExit(child, code, signal) {
@@ -510,12 +732,23 @@ class CinemaHost {
     this.cdp = undefined
     this.browserInfo = undefined
     this.engine = undefined
+    this.restoreError = undefined
     if (old) old.close()
     for (const tab of this.tabs.values()) {
       clearTimeout(tab.timeout)
+      clearTimeout(tab.frameTimer)
+      tab.frameTimer = undefined
+      tab.pendingFrameAck = undefined
       tab.error = { code: 'crashed' }; tab.status = 'error'; tab.loading = false
       this.broadcastState(tab)
       tab.screencasting = false
+      for (const subscriber of tab.subscribers) {
+        if (subscriber.closed) continue
+        subscriber.closed = true
+        try { if (subscriber.pendingState !== undefined) subscriber.res.write('data: ' + subscriber.pendingState + '\n\n') } catch {}
+        try { subscriber.res.end() } catch {}
+      }
+      tab.subscribers.clear()
     }
     this.tabs.clear()
     if (this.pidFile) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
@@ -546,12 +779,66 @@ class CinemaHost {
     const state = JSON.stringify({ type: 'state', state: this.publicState(tab) })
     if (state === tab.lastState) return
     tab.lastState = state
-    for (const subscriber of tab.subscribers) this.writeSubscriber(subscriber, state)
+    for (const subscriber of tab.subscribers) this.queueSubscriberState(subscriber, state)
   }
 
-  writeSubscriber(subscriber, payload) {
+  queueSubscriberState(subscriber, state) {
     if (subscriber.closed || subscriber.res.destroyed) return false
-    try { return subscriber.res.write('data: ' + payload + '\n\n') } catch { return false }
+    if (subscriber.blocked) {
+      // States are tiny and replaced by the newest one; never queue them behind
+      // arbitrarily many frames on a slow socket.
+      subscriber.pendingState = state
+      return false
+    }
+    try {
+      const ok = subscriber.res.write('data: ' + state + '\n\n')
+      if (!ok) subscriber.blocked = true
+      return ok
+    } catch {
+      try { subscriber.res.destroy?.() } catch {}
+      return false
+    }
+  }
+
+  queueSubscriberFrame(subscriber, frame) {
+    if (subscriber.closed || subscriber.res.destroyed) return false
+    if (subscriber.blocked) {
+      // At most one undelivered frame per subscriber. Newer frames replace it,
+      // so a slow client cannot make the Host buffer every JPEG.
+      subscriber.pendingFrame = frame
+      return false
+    }
+    try {
+      const ok = subscriber.res.write('data: ' + frame + '\n\n')
+      if (!ok) subscriber.blocked = true
+      return ok
+    } catch {
+      try { subscriber.res.destroy?.() } catch {}
+      return false
+    }
+  }
+
+  flushSubscriber(subscriber) {
+    if (subscriber.closed || subscriber.res.destroyed) return
+    while (!subscriber.blocked) {
+      let payload
+      if (subscriber.pendingState !== undefined) {
+        payload = subscriber.pendingState
+        subscriber.pendingState = undefined
+      } else if (subscriber.pendingFrame !== undefined) {
+        payload = subscriber.pendingFrame
+        subscriber.pendingFrame = undefined
+      } else return
+      try {
+        const ok = subscriber.res.write('data: ' + payload + '\n\n')
+        if (!ok) subscriber.blocked = true
+      } catch {
+        // Let the response's close/error handlers perform normal subscriber
+        // cleanup (remove from the set and pause when it was the last one).
+        try { subscriber.res.destroy?.() } catch {}
+        return
+      }
+    }
   }
 
   async onTabEvent(tab, method, params) {
@@ -647,13 +934,26 @@ class CinemaHost {
     } catch {}
   }
 
+  runPlatformOp(platform, task) {
+    const previous = this.platformOps.get(platform) || Promise.resolve()
+    const run = previous.catch(() => {}).then(task)
+    const tracked = run.finally(() => {
+      if (this.platformOps.get(platform) === tracked) this.platformOps.delete(platform)
+    })
+    this.platformOps.set(platform, tracked)
+    return tracked
+  }
+
   async open(platform, viewport) {
-    if (!validPlatform(platform)) throw new Error('Unknown channel')
-    await this.ensureBrowser()
-    let tab = this.tabs.get(platform)
-    if (!tab) tab = await this.createTab(platform, viewport)
-    else if (viewport) await this.resize(tab, viewport)
-    return this.publicState(tab)
+    if (!validPlatform(platform)) throw Object.assign(new Error('Unknown channel'), { status: 400 })
+    return this.runPlatformOp(platform, async () => {
+      await this.ensureBrowser()
+      if (this.disposed) throw new Error('Cinema host is disposed')
+      let tab = this.tabs.get(platform)
+      if (!tab) tab = await this.createTab(platform, viewport)
+      else if (viewport) await this.resize(tab, viewport)
+      return this.publicState(tab)
+    })
   }
 
   async createTab(platform, viewport) {
@@ -755,15 +1055,21 @@ class CinemaHost {
 
   async stopScreencast(tab) {
     tab.castWanted = false
-    if (tab.castPending) await tab.castPending.catch(() => {})
+    if (tab.castPending) {
+      await tab.castPending.catch(() => {})
+      // A new subscriber may have requested streaming while the old start was
+      // still in flight. In that case do not stop the stream it just joined.
+      if (tab.castWanted) return
+    }
     clearTimeout(tab.frameTimer); tab.frameTimer = undefined; tab.pendingFrameAck = undefined
     if (!tab.screencasting || !this.cdp) return
     tab.screencasting = false
     try { await this.cdp.send('Page.stopScreencast', {}, tab.sessionId, 5000) } catch {}
   }
 
-  async pauseTab(tab) {
+  async pauseTab(tab, { ifIdle = false } = {}) {
     await this.stopScreencast(tab)
+    if (ifIdle && (tab.castWanted || tab.subscribers.size)) return
     if (!this.cdp || tab.removed) return
     try { await this.cdp.send('Runtime.evaluate', { expression: PAUSE_SCRIPT, returnByValue: true, silent: true }, tab.sessionId, 5000) } catch {}
   }
@@ -795,8 +1101,10 @@ class CinemaHost {
     tab.lastFrameSentAt = Date.now()
     tab.frameSeq++; tab.lastFrameAt = Date.now()
     const payload = JSON.stringify({ type: 'frame', seq: tab.frameSeq, data: tab.frame })
-    for (const subscriber of tab.subscribers) this.writeSubscriber(subscriber, payload)
-    // Release the next frame only after this paced frame reaches subscribers.
+    for (const subscriber of tab.subscribers) this.queueSubscriberFrame(subscriber, payload)
+    // Chromium is released after the paced frame is handed to each subscriber
+    // (or replaces that subscriber's previous pending frame). Node's per-socket
+    // backpressure keeps at most one queued frame beyond the socket buffer.
     if (ack !== undefined) { try { void this.cdp.send('Page.screencastFrameAck', { sessionId: ack }, tab.sessionId, 5000).catch(() => {}) } catch {} }
   }
 
@@ -806,39 +1114,63 @@ class CinemaHost {
       'X-Content-Type-Options': 'nosniff', 'X-Accel-Buffering': 'no',
     })
     if (typeof res.flushHeaders === 'function') res.flushHeaders()
-    const subscriber = { res, closed: false }
+    const subscriber = { res, closed: false, blocked: false, pendingState: undefined, pendingFrame: undefined }
+    const onDrain = () => {
+      if (subscriber.closed) return
+      subscriber.blocked = false
+      this.flushSubscriber(subscriber)
+    }
+    res.on('drain', onDrain)
     tab.subscribers.add(subscriber)
     const cleanup = () => {
       if (subscriber.closed) return
       subscriber.closed = true; tab.subscribers.delete(subscriber)
-      if (!tab.subscribers.size) void this.pauseTab(tab).catch(() => {})
+      res.off?.('drain', onDrain)
+      subscriber.pendingState = undefined
+      subscriber.pendingFrame = undefined
+      if (!tab.subscribers.size && !tab.removed) void this.pauseTab(tab, { ifIdle: true }).catch(() => {})
     }
     res.on('close', cleanup); res.on('error', cleanup)
-    this.writeSubscriber(subscriber, JSON.stringify({ type: 'state', state: this.publicState(tab) }))
-    if (tab.frame) this.writeSubscriber(subscriber, JSON.stringify({ type: 'frame', seq: tab.frameSeq, data: tab.frame }))
+    this.queueSubscriberState(subscriber, JSON.stringify({ type: 'state', state: this.publicState(tab) }))
+    if (tab.frame) this.queueSubscriberFrame(subscriber, JSON.stringify({ type: 'frame', seq: tab.frameSeq, data: tab.frame }))
     void this.startScreencast(tab)
   }
 
   pingSubscribers() {
     for (const tab of this.tabs.values()) {
-      for (const subscriber of tab.subscribers) { if (!subscriber.closed) { try { subscriber.res.write(': keep-alive\n\n') } catch {} } }
+      for (const subscriber of tab.subscribers) {
+        if (subscriber.closed || subscriber.blocked) continue
+        try {
+          if (!subscriber.res.write(': keep-alive\n\n')) subscriber.blocked = true
+        } catch {}
+      }
     }
   }
 
   async closeTab(tab) {
     if (tab.removed) return
     tab.removed = true; clearTimeout(tab.timeout)
-    for (const subscriber of tab.subscribers) { subscriber.closed = true; try { subscriber.res.end() } catch {} }
+    clearTimeout(tab.frameTimer); tab.frameTimer = undefined
+    for (const subscriber of tab.subscribers) {
+      subscriber.closed = true
+      subscriber.pendingState = undefined
+      subscriber.pendingFrame = undefined
+      try { subscriber.res.end() } catch {}
+    }
     tab.subscribers.clear()
     if (this.tabs.get(tab.platform) === tab) this.tabs.delete(tab.platform)
     if (this.cdp) { try { await this.cdp.send('Target.closeTarget', { targetId: tab.targetId }, undefined, 5000) } catch {} }
   }
 
   async retry(platform, viewport) {
-    const old = this.tabs.get(platform)
-    if (old) await this.closeTab(old)
-    await this.ensureBrowser()
-    return this.publicState(await this.createTab(platform, viewport))
+    return this.runPlatformOp(platform, async () => {
+      if (this.disposed) throw new Error('Cinema host is disposed')
+      const old = this.tabs.get(platform)
+      if (old) await this.closeTab(old)
+      await this.ensureBrowser()
+      if (this.disposed) throw new Error('Cinema host is disposed')
+      return this.publicState(await this.createTab(platform, viewport))
+    })
   }
 
   async snapshotVault() {
@@ -846,8 +1178,20 @@ class CinemaHost {
     if (this.snapshotting) return this.snapshotting
     this.snapshotting = (async () => {
       try {
-        const result = await this.cdp.send('Storage.getCookies', {}, undefined, 8000)
-        if (Array.isArray(result.cookies)) this.vault.update(result.cookies)
+        let recovered = false
+        if (this.vault.loadFailed) recovered = await this.vault.read()
+        if (this.vault.loadFailed) return
+        const cdp = this.cdp
+        if (!cdp) return
+        // A late successful read (or a previous restore failure) must place
+        // the recovered cookies back into the running browser before taking a
+        // new snapshot. Otherwise an empty/new browser cookie set would
+        // overwrite the just-recovered login backup.
+        if (recovered || this.restoreError) {
+          if (!(await this.restoreVaultIntoBrowser(cdp))) return
+        }
+        const result = await cdp.send('Storage.getCookies', {}, undefined, 8000)
+        if (Array.isArray(result.cookies)) await this.vault.update(result.cookies)
         this.lastSnapshotAt = Date.now()
       } catch (error) { this.vault.lastError = 'Sign-in backup could not be refreshed.'; this.logger.warn('Dafeiyu Cinema: cookie backup failed: ' + error.message) }
     })().finally(() => { this.snapshotting = undefined })
@@ -901,7 +1245,13 @@ class CinemaHost {
       const modifiers = Math.max(0, Math.min(31, Math.trunc(number(event.modifiers))))
       const params = { type: event.event, x, y, modifiers, buttons, button: ['left', 'right', 'middle'].includes(event.button) ? event.button : 'none' }
       if (event.event === 'mousePressed' || event.event === 'mouseReleased') params.clickCount = Math.max(1, Math.min(3, Math.trunc(number(event.clickCount) || 1)))
-      if (event.event === 'mouseWheel') { params.deltaX = number(event.deltaX); params.deltaY = number(event.deltaY) }
+      if (event.event === 'mouseWheel') {
+        // Chromium scales wheel deltas by the emulated deviceScaleFactor. The
+        // client sends native DOM pixel deltas, so compensate here to preserve
+        // the scroll distance at the cinema's 1.5 rendering density.
+        params.deltaX = number(event.deltaX) * tab.viewport.dpr
+        params.deltaY = number(event.deltaY) * tab.viewport.dpr
+      }
       await this.cdp.send('Input.dispatchMouseEvent', params, tab.sessionId, 6000)
     } else if (event.type === 'text' && typeof event.text === 'string' && event.text.length <= 2048) {
       await this.cdp.send('Input.insertText', { text: event.text }, tab.sessionId, 6000)
@@ -918,9 +1268,9 @@ class CinemaHost {
     const info = this.vault.summary()
     return {
       ok: true, available: Boolean(executable) || Boolean(this.cdp), persistent: true, retentionDays: RETENTION_DAYS, encrypted: info.encrypted,
-      engine: this.engine || (executable ? (executable.toLowerCase().includes('msedge') ? 'Microsoft Edge' : 'Google Chrome') : undefined),
+      engine: this.engine || (executable ? (isEdgeExecutable(executable) ? 'Microsoft Edge' : 'Google Chrome') : undefined),
       version: this.browserInfo?.product, running: Boolean(this.cdp),
-      vault: { cookieCount: info.cookieCount, savedAt: info.savedAt, retainUntil: info.retainUntil, error: info.error },
+      vault: { cookieCount: info.cookieCount, savedAt: info.savedAt, retainUntil: info.retainUntil, error: info.error || this.restoreError },
     }
   }
 
@@ -953,12 +1303,14 @@ class CinemaHost {
         this.subscribe(tab, req, res); return
       }
       if (endpoint === 'command' && req.method === 'POST') {
-        let length = 0, body = ''
+        let length = 0
+        const chunks = []
         for await (const chunk of req) {
           length += chunk.length
           if (length > MAX_BODY) { sendJson(413, { ok: false, error: 'Request is too large' }); return }
-          body += chunk.toString('utf8')
+          chunks.push(chunk)
         }
+        const body = Buffer.concat(chunks).toString('utf8')
         let payload
         try { payload = JSON.parse(body) } catch { sendJson(400, { ok: false, error: 'Invalid JSON' }); return }
         const result = await this.command(payload)
@@ -966,30 +1318,65 @@ class CinemaHost {
       }
       sendJson(404, { ok: false, error: 'Unknown cinema endpoint' })
     } catch (error) {
-      const status = Number.isInteger(error?.status) ? error.status : /browser|Chromium|browser-missing/i.test(error?.message || '') ? 503 : 500
-      const code = error?.code === 'browser-missing' || /Chromium browser is required|Persistent browser/.test(error?.message || '') ? 'browser-unavailable' : 'request-failed'
+      const startupFailure = error?.code === 'browser-missing' || error?.code === 'browser-start-failed'
+      const status = Number.isInteger(error?.status) ? error.status : startupFailure || /browser|Chromium/i.test(error?.message || '') ? 503 : 500
+      const code = error?.code === 'browser-missing' ? 'browser-unavailable' : error?.code === 'browser-start-failed' ? 'browser-start-failed' : 'request-failed'
       if (!res.headersSent) sendJson(status, { ok: false, code, error: code === 'browser-unavailable' ? 'An installed Chrome or Edge browser is required for persistent sign-in.' : 'The cinema browser request failed.' })
     }
   }
 
-  async dispose() {
+  dispose() {
+    if (this.disposal) return this.disposal
+    this.disposal = this.shutdown()
+    return this.disposal
+  }
+
+  async shutdown() {
     if (this.disposed) return
     this.disposed = true
     clearInterval(this.heartbeat); clearInterval(this.vaultTimer)
     process.removeListener('exit', this.exitHook)
     for (const tab of this.tabs.values()) {
-      clearTimeout(tab.timeout); tab.removed = true
-      for (const subscriber of tab.subscribers) { subscriber.closed = true; try { subscriber.res.end() } catch {} }
+      clearTimeout(tab.timeout); clearTimeout(tab.frameTimer); tab.removed = true
+      tab.frameTimer = undefined; tab.pendingFrameAck = undefined
+      for (const subscriber of tab.subscribers) {
+        subscriber.closed = true
+        subscriber.pendingState = undefined
+        subscriber.pendingFrame = undefined
+        try { subscriber.res.end() } catch {}
+      }
       tab.subscribers.clear()
     }
-    try { if (this.cdp) await this.cdp.send('Storage.getCookies', {}, undefined, 6000).then(result => { if (Array.isArray(result.cookies)) this.vault.update(result.cookies) }) } catch {}
+    this.tabs.clear()
+
+    // Do not let an in-progress launch recreate state after shutdown resolves.
+    if (this.starting) {
+      try { this.child?.kill() } catch {}
+      await this.starting.catch(() => {})
+    }
+    if (!this.vaultReady) this.vaultReady = this.vault.read().catch(() => false)
+    await this.vaultReady.catch(() => {})
+    if (this.snapshotting) await this.snapshotting.catch(() => {})
+    let recovered = false
+    if (this.vault.loadFailed) recovered = await this.vault.read()
+    try {
+      if (this.cdp && !this.vault.loadFailed) {
+        if (recovered || this.restoreError) await this.restoreVaultIntoBrowser(this.cdp)
+        if (this.restoreError) throw new Error('Sign-in backup restore is still pending')
+        const result = await this.cdp.send('Storage.getCookies', {}, undefined, 6000)
+        if (Array.isArray(result.cookies)) {
+          try { await this.vault.update(result.cookies) }
+          catch { this.vault.lastError = 'Sign-in backup could not be refreshed.' }
+        }
+      }
+    } catch {}
     try { if (this.cdp) await this.cdp.send('Browser.close', {}, undefined, 3500) } catch {}
     const child = this.child
     for (let i = 0; child && child.exitCode === null && i < 25; i++) await sleep(80)
     if (child && child.exitCode === null) { try { child.kill() } catch {} }
     if (this.snapshotting) await this.snapshotting.catch(() => {})
     try { this.cdp?.close() } catch {}
-    this.cdp = undefined; this.child = undefined; this.tabs.clear()
+    this.cdp = undefined; this.child = undefined; this.tabs.clear(); this.platformOps.clear(); this.restoreError = undefined
     if (this.pidFile) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
   }
 }

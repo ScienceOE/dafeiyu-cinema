@@ -13,26 +13,17 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const NS = 'dafeiyuCinema'
     const PANEL_ID = 'dafeiyu-cinema'
+    const SCREEN_DPR = 1.5
+    const MAX_INPUT_QUEUE = 128
+    const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent || '')
     const { useState, useEffect, useRef, useCallback } = React
 
-    /** Each channel has its own runtime storage account in DSH's isolated partitions. */
+    /** Each channel is hosted by the persistent local browser selected by the Host. */
     const PLATFORMS = [
-      {
-        id: 'bilibili', glyph: '哔', accent: '#B83B6B', home: 'https://www.bilibili.com/',
-        storage: 'dafeiyu-cinema:v1:bilibili',
-      },
-      {
-        id: 'douyin', glyph: '抖', accent: '#077480', home: 'https://www.douyin.com/',
-        storage: 'dafeiyu-cinema:v1:douyin',
-      },
-      {
-        id: 'tencent', glyph: '腾', accent: '#1C66CA', home: 'https://v.qq.com/',
-        storage: 'dafeiyu-cinema:v1:tencent',
-      },
-      {
-        id: 'kuaishou', glyph: '快', accent: '#B94B10', home: 'https://www.kuaishou.com/',
-        storage: 'dafeiyu-cinema:v1:kuaishou',
-      },
+      { id: 'bilibili', glyph: '哔', accent: '#B83B6B' },
+      { id: 'douyin', glyph: '抖', accent: '#077480' },
+      { id: 'tencent', glyph: '腾', accent: '#1C66CA' },
+      { id: 'kuaishou', glyph: '快', accent: '#B94B10' },
     ]
 
     const ZH = {
@@ -42,7 +33,7 @@ window.__ModuleLoader__.load({
       'hero.title': 'Agent 在忙，\n鱼先游一会儿。',
       'hero.description': '四个频道，一点开演。登录、搜索、播放，都在这片小天地里完成。',
       'home.pick': '选个频道，马上开演', 'home.count': '4 个频道',
-      'home.note': '登录在站点自己的页面内完成，大肥鱼不会读取你的密码。登录数据加密保存在这台电脑上，保底约 6 天。',
+      'home.note': '登录在站点自己的页面内完成。你输入的按键和粘贴内容只经本机鉴权的影院链路转发给浏览器，本插件不记录、不保存，也不发送给第三方。站点 Cookie 加密保存在这台电脑上，保底约 6 天。',
       'home.noteLoading': '正在检查本机持久化存储…登录数据将加密保存在这台电脑上，保底约 6 天。',
       'home.noteMissing': '未找到 Chrome 或 Edge。安装其中一个浏览器后重新打开影院，即可启用约 6 天的持久登录。',
       'home.noteDegraded': '浏览器配置已可持久保存，但本机的加密会话备份暂时不可用。请重试或查看插件说明。',
@@ -58,14 +49,18 @@ window.__ModuleLoader__.load({
       'platform.kuaishou.desc': '看看生活，听听老铁的故事。',
       'toolbar.choose': '回到选片首页', 'toolbar.back': '后退', 'toolbar.forward': '前进',
       'toolbar.reload': '刷新页面', 'toolbar.home': '回到频道首页', 'toolbar.loading': '正在加载', 'toolbar.label': '频道工具栏',
-      'vault.badge': '登录保底 6 天', 'vault.title': '登录数据由本机私有浏览器配置和加密备份保存。从首次保存起保底约 6 天；网站重新签发 Cookie 或你重新登录时重新计期。网站自己设置更长的有效期时仍然保留。',
+      'vault.badge': '登录保底 6 天', 'vault.problem': '登录备份异常',
+      'vault.title': '站点 Cookie（包括登录与非登录 Cookie）由本机私有浏览器配置和加密备份保存。从首次保存起保底约 6 天；网站重新签发 Cookie 或你重新登录时重新计期。网站自己设置更长的有效期时仍然保留。',
+      'vault.problemTitle': '加密登录备份当前无法读取、恢复或写入。旧备份会被保留；请查看说明并重试。',
       'loading.connecting': '正在接通{name}…', 'loading.hint': '登录和视频都在这块幕布里加载。',
       'error.title': '这一幕暂时没接上', 'error.titleUnsupported': '还差一个本机浏览器',
       'error.unsupported': '持久登录需要在这台电脑上安装 Google Chrome 或 Microsoft Edge。安装后点「再试一次」即可。',
       'error.service': '连接不上大肥鱼影院的本机持久浏览器服务。请重新启用插件或稍后重试。',
       'error.hint': '可以稍后重试；如果只有这个频道打不开，也可能是站点暂时限制了内嵌访问。',
       'error.retry': '再试一次', 'error.external': '在浏览器中打开', 'error.crashed': '这个频道的页面意外退出了，点一下重试就能重新开演。',
-      'error.failed': '页面没有成功接通（{detail}）。', 'stage.input': '与当前频道页面交互',
+      'error.failed': '页面没有成功接通（{detail}）。',
+      'error.browserStart': '已找到浏览器，但后台影院浏览器启动失败。请确认浏览器可以正常运行后重试。',
+      'stage.input': '与当前频道页面交互，按 Ctrl+Shift+Tab 退出键盘控制', 'stage.releaseHint': 'Ctrl+Shift+Tab 退出键盘控制',
       'errors.offline': '网络好像断开了，请重新连接后再试。',
       'errors.notFound': '找不到这个站点，请检查网络或 DNS 后重试。',
       'errors.refused': '站点拒绝了连接，请稍后再试。',
@@ -82,7 +77,7 @@ window.__ModuleLoader__.load({
       'hero.title': 'Your agent’s busy.\nTake a little break.',
       'hero.description': 'Four channels, one click away. Sign in, search, and press play without leaving your workspace.',
       'home.pick': 'Pick a channel, start the show', 'home.count': '4 channels',
-      'home.note': 'Sign in on each site’s own page. Dafeiyu never sees your password. Sign-in data is encrypted on this computer with a minimum of about 6 days.',
+      'home.note': 'Sign in on each site’s own page. Keystrokes and pastes are relayed only over the authenticated local cinema channel; this plugin does not log, store, or send that input to third parties. Site cookies are encrypted on this computer with a minimum of about 6 days.',
       'home.noteLoading': 'Checking local persistent storage… Sign-in data will be encrypted on this computer with a minimum of about 6 days.',
       'home.noteMissing': 'Chrome or Edge was not found. Install either browser, then reopen the cinema to enable persistent sign-ins for about 6 days.',
       'home.noteDegraded': 'The browser profile can persist data, but the encrypted session backup is temporarily unavailable. Try again or check the plugin guide.',
@@ -98,14 +93,19 @@ window.__ModuleLoader__.load({
       'platform.kuaishou.desc': 'Everyday moments and stories from real people.',
       'toolbar.choose': 'Back to the channel picker', 'toolbar.back': 'Back', 'toolbar.forward': 'Forward',
       'toolbar.reload': 'Reload page', 'toolbar.home': 'Channel home', 'toolbar.loading': 'Loading', 'toolbar.label': 'Channel toolbar',
-      'vault.badge': 'Sign-ins: 6-day minimum', 'vault.title': 'Sign-in data is kept in a private local browser profile and an encrypted backup. The window starts at first save and lasts about 6 days; a cookie reissued by the site or a new sign-in starts a fresh one. A longer expiry set by the site is preserved.',
+      'vault.badge': 'Sign-ins: 6-day minimum', 'vault.problem': 'Sign-in backup issue',
+      'vault.title': 'Site cookies — sign-in and non-sign-in cookies alike — are kept in a private local browser profile and an encrypted backup. The window starts at first save and lasts about 6 days; a cookie reissued by the site or a new sign-in starts a fresh one. A longer expiry set by the site is preserved.',
+      'vault.problemTitle': 'The encrypted sign-in backup currently cannot be read, restored, or written. The old backup is preserved; check the guide and retry.',
       'loading.connecting': 'Connecting to {name}…', 'loading.hint': 'Sign-in and video load right here in your cinema.',
       'error.title': 'This scene hasn’t loaded yet', 'error.titleUnsupported': 'One local browser is still needed',
       'error.unsupported': 'Persistent sign-in needs Google Chrome or Microsoft Edge installed on this computer. Install one, then choose Try again.',
       'error.service': 'The local persistent browser service is unreachable. Re-enable Dafeiyu Cinema or try again shortly.',
       'error.hint': 'Try again in a moment. If only this channel is unavailable, the site may be restricting embedded access.',
       'error.retry': 'Try again', 'error.external': 'Open in browser', 'error.crashed': 'The page for this channel stopped unexpectedly. Retry to bring it back.',
-      'error.failed': 'The page could not be connected ({detail}).', 'stage.input': 'Interact with the current channel page',
+      'error.failed': 'The page could not be connected ({detail}).',
+      'error.browserStart': 'The browser was found, but its background cinema process failed to start. Check that the browser can run, then try again.',
+      'stage.input': 'Interact with the current channel page. Press Ctrl+Shift+Tab to leave keyboard capture.',
+      'stage.releaseHint': 'Ctrl+Shift+Tab leaves keyboard capture',
       'errors.offline': 'You appear to be offline. Reconnect and try again.',
       'errors.notFound': 'This site couldn’t be found. Check your network or DNS and try again.',
       'errors.refused': 'The site refused the connection. Try again in a moment.',
@@ -123,6 +123,7 @@ window.__ModuleLoader__.load({
       if (!error) return t('error.crashed')
       if (error.code === 'crashed') return t('error.crashed')
       if (error.code === 'browser-unavailable') return t('error.unsupported')
+      if (error.code === 'browser-start-failed') return t('error.browserStart')
       if (error.code === 'service-unavailable') return t('error.service')
       if (error.code === 'other') return t('errors.other', { code: error.detail || '?' })
       if (ERROR_CODES.has(error.code)) return t('errors.' + error.code)
@@ -211,7 +212,9 @@ window.__ModuleLoader__.load({
 .dfy-pane[hidden] { display: none !important; }
 .dfy-vault-pill { display: inline-flex; align-items: center; flex: none; gap: 5px; padding: 3px 9px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-1); font-size: 11px; line-height: 1.5; white-space: nowrap; }
 .dfy-vault-dot { display: inline-block; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--dsw-alias-state-success-primary); }
+.dfy-vault-pill.is-warning .dfy-vault-dot { background: var(--dsw-alias-state-warn-primary); }
 .dfy-screen { position: relative; display: flex; flex: 1 1 auto; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; outline: none; background: var(--dsw-alias-bg-base); touch-action: none; -webkit-app-region: no-drag; }
+.dfy-screen:has(.dfy-input-proxy:focus-visible) { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }
 .dfy-frame { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: fill; user-select: none; -webkit-user-drag: none; pointer-events: none; background: var(--dsw-alias-bg-base); }
 .dfy-input-proxy { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; outline: none; resize: none; overflow: hidden; opacity: 0; color: transparent; background: transparent; pointer-events: none; }
 .dfy-progress { position: absolute; z-index: 5; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent); }
@@ -350,10 +353,13 @@ window.__ModuleLoader__.load({
       const [generations, setGenerations] = useState({})
       const [service, setService] = useState({ state: 'checking', info: null })
       const mountedRef = useRef(false)
+      const serviceSeqRef = useRef(0)
+      const serviceFailuresRef = useRef(0)
       const platformName = (platform) => t('platform.' + platform.id + '.name')
       const platformNav = (platform) => t('platform.' + platform.id + '.nav')
 
       const checkService = useCallback(async () => {
+        const seq = ++serviceSeqRef.current
         let next
         try {
           const info = await requestApi('/status')
@@ -361,7 +367,17 @@ window.__ModuleLoader__.load({
         } catch (error) {
           next = { state: 'unavailable', info: null, error }
         }
-        if (mountedRef.current) setService(next)
+        if (mountedRef.current && seq === serviceSeqRef.current) {
+          if (next.state !== 'unavailable') {
+            serviceFailuresRef.current = 0
+            setService(next)
+          } else {
+            serviceFailuresRef.current++
+            // Do not tear down a working stream for one transient localhost
+            // status failure. Two consecutive failures do surface unavailable.
+            setService(previous => serviceFailuresRef.current < 2 && (previous.state === 'ready' || previous.state === 'degraded') ? previous : next)
+          }
+        }
         return next
       }, [])
 
@@ -401,7 +417,8 @@ window.__ModuleLoader__.load({
 
       const activePlatform = PLATFORMS.find(platform => platform.id === activeId)
       const activeView = activeId ? views[activeId] || { status: 'connecting', loading: true } : {}
-      const serviceAvailable = service.state === 'ready' || service.state === 'degraded'
+      const serviceReady = service.state === 'ready' || service.state === 'degraded'
+      const servicePhase = serviceReady ? 'ready' : service.state
       const homeNote = {
         checking: 'home.noteLoading', ready: 'home.note', missing: 'home.noteMissing',
         degraded: 'home.noteDegraded', unavailable: 'home.noteUnavailable',
@@ -449,8 +466,8 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dfy-site-name' }, platformName(activePlatform)),
             h('span', { className: 'dfy-title-divider', 'aria-hidden': 'true' }, '/'),
             h('span', { className: 'dfy-pagetitle', title }, title)),
-          service.state === 'ready' && h('span', { className: 'dfy-vault-pill', title: t('vault.title') },
-            h('span', { className: 'dfy-vault-dot', 'aria-hidden': 'true' }), t('vault.badge')),
+          serviceReady && h('span', { className: 'dfy-vault-pill' + (service.state === 'degraded' ? ' is-warning' : ''), title: t(service.state === 'degraded' ? 'vault.problemTitle' : 'vault.title') },
+            h('span', { className: 'dfy-vault-dot', 'aria-hidden': 'true' }), t(service.state === 'degraded' ? 'vault.problem' : 'vault.badge')),
           loading && h('span', { className: 'dfy-loading-pill', role: 'status' }, h('span', { className: 'dfy-loading-dot', 'aria-hidden': 'true' }), t('toolbar.loading')))
       }
 
@@ -481,7 +498,7 @@ window.__ModuleLoader__.load({
               const platform = PLATFORMS.find(item => item.id === id)
               return h(CinemaSite, {
                 key: id, t, platform, generation: generations[id] || 0, visible: activeId === id && Boolean(activePlatform),
-                view: views[id] || { status: 'connecting', loading: true }, update: updateView, serviceState: service.state, available: serviceAvailable,
+                view: views[id] || { status: 'connecting', loading: true }, update: updateView, servicePhase,
               })
             }),
             activePlatform && activeView.status === 'error' && failure && h('div', { className: 'dfy-error', role: 'alert' },
@@ -497,37 +514,96 @@ window.__ModuleLoader__.load({
      * loading and native input. This component only publishes frames and relays
      * the user's gestures; it never gets a cookie value or a browser handle.
      */
-    function CinemaSite({ t, platform, generation, visible, view, update, serviceState, available }) {
+    function CinemaSite({ t, platform, generation, visible, view, update, servicePhase }) {
       const screenRef = useRef(null)
       const canvasRef = useRef(null)
       const sinkRef = useRef(null)
       const lastRetryRef = useRef(0)
-      const queueRef = useRef(Promise.resolve())
-      const pressedRef = useRef(new Set())
+      const inputRef = useRef({ queue: [], busy: false, generation: 0, waiters: [] })
+      const pressedRef = useRef(new Map())
       const pointerRef = useRef(null)
+      const clickRef = useRef(null)
       const wheelRef = useRef(null)
       const compositionRef = useRef(false)
-      const tRef = useRef(t)
-      tRef.current = t
+
+      function isPointerMove(job) {
+        return job.event.type === 'mouse' && job.event.event === 'mouseMoved'
+      }
+      async function drainInput() {
+        const state = inputRef.current
+        if (state.busy) return
+        state.busy = true
+        try {
+          while (state.queue.length) {
+            const job = state.queue.shift()
+            try {
+              await requestApi('/command', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: job.action, platform: job.platform, event: job.event }),
+              })
+            } catch {}
+          }
+        } finally {
+          state.busy = false
+          if (state.queue.length) { void drainInput(); return }
+          for (const resolve of state.waiters.splice(0)) resolve()
+        }
+      }
+      function sendInput(event, retain = false) {
+        const state = inputRef.current
+        const job = { action: 'input', platform: platform.id, event, retain }
+        const queue = state.queue
+        const last = queue[queue.length - 1]
+        // A stalled Host should receive the latest pointer position, not every
+        // intermediate move. Consecutive moves collapse into one queued job.
+        if (!retain && last && !last.retain && isPointerMove(last) && isPointerMove(job)) {
+          queue[queue.length - 1] = job
+          return
+        }
+        if (queue.length >= MAX_INPUT_QUEUE) {
+          if (isPointerMove(job)) return
+          const moveIndex = queue.findIndex(isPointerMove)
+          const dropIndex = moveIndex >= 0 ? moveIndex : queue.findIndex(item => !item.retain)
+          if (dropIndex < 0) return
+          queue.splice(dropIndex, 1)
+        }
+        queue.push(job)
+        if (!state.busy) void drainInput()
+      }
+      function releaseHeldInputs() {
+        const held = pointerRef.current
+        pointerRef.current = null
+        if (held) {
+          sendInput({ type: 'mouse', event: 'mouseReleased', button: held.button, buttons: 0, clickCount: held.clickCount || 1, nx: held.nx, ny: held.ny }, true)
+        }
+        if (pressedRef.current.size) {
+          for (const [code, meta] of pressedRef.current) {
+            sendInput({ type: 'key', event: 'keyUp', key: meta.key, code, vk: meta.vk, modifiers: 0 }, true)
+          }
+          pressedRef.current.clear()
+        }
+      }
 
       useEffect(() => {
         if (!visible) return
-        if (serviceState === 'checking') return
-        if (serviceState === 'missing') {
+        if (servicePhase === 'checking') return
+        if (servicePhase === 'missing') {
           update(platform.id, { status: 'error', loading: false, error: { code: 'browser-unavailable' } })
           return
         }
-        if (serviceState === 'unavailable') {
+        if (servicePhase === 'unavailable') {
           update(platform.id, { status: 'error', loading: false, error: { code: 'service-unavailable' } })
           return
         }
         const screen = screenRef.current
         if (!screen) return
+        const inputGeneration = ++inputRef.current.generation
         let cancelled = false
         let source
         let observer
         let resizeTimer
         let reconnectTimer
+        let connectionWatchdog
         let lastViewport = ''
         let reconnectAttempts = 0
         let decoding = false
@@ -538,7 +614,7 @@ window.__ModuleLoader__.load({
           const rect = screen.getBoundingClientRect()
           // Ask sites for a denser raster and keep canvas coordinates aligned
           // with the viewport. Chromium's screencast may still emit CSS-size frames.
-          return { width: Math.max(320, Math.round(rect.width) || 1260), height: Math.max(220, Math.round(rect.height) || 820), dpr: Math.max(1.5, window.devicePixelRatio || 1) }
+          return { width: Math.max(320, Math.round(rect.width) || 1260), height: Math.max(220, Math.round(rect.height) || 820), dpr: SCREEN_DPR }
         }
         function signature(viewport) { return viewport.width + 'x' + viewport.height + '@' + viewport.dpr }
         function post(payload) {
@@ -572,29 +648,64 @@ window.__ModuleLoader__.load({
             } finally { decoding = false }
           })()
         }
+        function closeSource(current) {
+          if (!current) return
+          try { current.close() } catch {}
+        }
+        function failEvents() {
+          if (cancelled || !source) return
+          const failed = source
+          source = undefined
+          clearTimeout(reconnectTimer); clearTimeout(connectionWatchdog)
+          closeSource(failed)
+          update(platform.id, { status: 'error', loading: false, error: { code: 'service-unavailable' } })
+        }
         function connectEvents() {
           if (cancelled || source) return
           const current = new EventSource(API_BASE + '/events?platform=' + encodeURIComponent(platform.id))
           source = current
-          current.onopen = () => { if (!cancelled && source === current) reconnectAttempts = 0 }
+          current.onopen = () => {
+            if (cancelled || source !== current) return
+            reconnectAttempts = 0
+            clearTimeout(reconnectTimer); clearTimeout(connectionWatchdog)
+          }
           current.onmessage = (event) => {
             if (cancelled || source !== current) return
             let message
             try { message = JSON.parse(event.data) } catch { return }
-            if (message.type === 'state' && message.state) update(platform.id, message.state)
-            else if (message.type === 'frame' && typeof message.data === 'string') {
+            if (message.type === 'state' && message.state) {
+              update(platform.id, message.state)
+              // A Host error state ends in a retry overlay. Stop EventSource's
+              // automatic reconnect loop; the retry button opens a new stream.
+              if (message.state.status === 'error') {
+                clearTimeout(reconnectTimer); clearTimeout(connectionWatchdog)
+                source = undefined
+                closeSource(current)
+              }
+            } else if (message.type === 'frame' && typeof message.data === 'string') {
               pendingFrame = message.data
               pumpFrames()
             }
           }
           current.onerror = () => {
-            if (cancelled || source !== current || current.readyState !== EventSource.CLOSED) return
-            reconnectAttempts++
-            if (reconnectAttempts <= 6) reconnectTimer = setTimeout(() => {
-              if (cancelled || source !== current) return
-              source = undefined
-              connectEvents()
-            }, Math.min(3000, 250 * reconnectAttempts))
+            if (cancelled || source !== current) return
+            if (current.readyState === EventSource.CLOSED) {
+              clearTimeout(connectionWatchdog)
+              reconnectAttempts++
+              if (reconnectAttempts <= 6) reconnectTimer = setTimeout(() => {
+                if (cancelled || source !== current) return
+                source = undefined
+                connectEvents()
+              }, Math.min(3000, 250 * reconnectAttempts))
+              else failEvents()
+            } else if (!connectionWatchdog) {
+              // EventSource retries CONNECTING itself. If it cannot reopen for
+              // twelve seconds, surface an actionable error instead of freezing
+              // the last frame with a green ready state.
+              connectionWatchdog = setTimeout(() => {
+                if (!cancelled && source === current && current.readyState !== EventSource.OPEN) failEvents()
+              }, 12000)
+            }
           }
         }
 
@@ -633,24 +744,34 @@ window.__ModuleLoader__.load({
           cancelled = true
           active = false
           pendingFrame = undefined
-          clearTimeout(resizeTimer); clearTimeout(reconnectTimer)
+          clearTimeout(resizeTimer); clearTimeout(reconnectTimer); clearTimeout(connectionWatchdog)
           if (observer) observer.disconnect()
           if (source) source.close()
-          pressedRef.current.clear()
-          pointerRef.current = null
+          source = undefined
+          releaseHeldInputs()
+          clickRef.current = null
           compositionRef.current = false
           if (sinkRef.current) sinkRef.current.value = ''
-          // Keep page/account state in the Host; only pause hidden media when its stream closes.
-          void requestApi('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pause', platform: platform.id }) }).catch(() => {})
+          const input = inputRef.current
+          // Discard stale queued clicks/keys, but keep release events already
+          // produced by blur so remote modifiers and mouse buttons cannot stick.
+          const retained = input.queue.filter(job => job.retain)
+          input.queue.length = 0
+          input.queue.push(...retained)
+          if (input.queue.length && !input.busy) void drainInput()
+          // Keep page/account state in the Host. Pause only after the one
+          // in-flight input and any release events have been delivered, and
+          // skip it if this channel was already re-entered.
+          const pauseWhenIdle = async () => {
+            if (input.busy || input.queue.length) await new Promise(resolve => input.waiters.push(resolve))
+            if (cancelled && inputRef.current.generation === inputGeneration) {
+              await requestApi('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pause', platform: platform.id }) }).catch(() => {})
+            }
+          }
+          void pauseWhenIdle()
         }
-      }, [platform.id, visible, generation, serviceState, available, update])
+      }, [platform.id, visible, generation, servicePhase, update])
 
-      const sendInput = (event) => {
-        queueRef.current = queueRef.current.then(() => requestApi('/command', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'input', platform: platform.id, event }),
-        })).catch(() => {})
-      }
       wheelRef.current = (event) => {
         if (!visible) return
         const screen = screenRef.current
@@ -690,9 +811,16 @@ window.__ModuleLoader__.load({
         if (!button) return
         const point = normalizeClientRect(screen, event.clientX, event.clientY)
         if (!point) return
-        pointerRef.current = { id: event.pointerId, button, ...point }
+        // PointerEvent.detail is 0 for pointerdown/up (only click/dblclick
+        // carry it), so derive the multi-click count from time and distance.
+        const now = performance.now()
+        const previous = clickRef.current
+        const repeated = Boolean(previous) && previous.button === button && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 5 && now - previous.at <= 500
+        const clickCount = repeated ? Math.min(3, previous.count + 1) : 1
+        clickRef.current = { button, x: event.clientX, y: event.clientY, at: now, count: clickCount }
+        pointerRef.current = { id: event.pointerId, button, clickCount, ...point }
         try { screen.setPointerCapture(event.pointerId) } catch {}
-        sendInput({ type: 'mouse', event: 'mousePressed', button, buttons: POINTER_MASKS[event.button], clickCount: Math.max(1, Math.min(3, event.detail || 1)), ...point, modifiers: modifiersOf(event) })
+        sendInput({ type: 'mouse', event: 'mousePressed', button, buttons: POINTER_MASKS[event.button], clickCount, ...point, modifiers: modifiersOf(event) })
       }
       const onPointerMove = (event) => {
         const screen = screenRef.current
@@ -715,7 +843,7 @@ window.__ModuleLoader__.load({
         const point = normalizeClientRect(screen, event.clientX, event.clientY)
         pointerRef.current = null
         try { screen.releasePointerCapture(held.id) } catch {}
-        if (point) sendInput({ type: 'mouse', event: 'mouseReleased', button: buttonOverride || held.button, buttons: 0, clickCount: Math.max(1, Math.min(3, event.detail || 1)), ...point, modifiers: modifiersOf(event) })
+        if (point) sendInput({ type: 'mouse', event: 'mouseReleased', button: buttonOverride || held.button, buttons: 0, clickCount: held.clickCount || 1, ...point, modifiers: modifiersOf(event) }, true)
       }
       const onPointerUp = (event) => finishPointer(event, event.pointerId)
       // Some embedded input paths dispatch mouseup without a pointerup. Finish
@@ -725,19 +853,33 @@ window.__ModuleLoader__.load({
         const held = pointerRef.current
         if (!held || (event.pointerId !== undefined && held.id !== event.pointerId)) return
         pointerRef.current = null
-        sendInput({ type: 'mouse', event: 'mouseReleased', button: held.button, buttons: 0, nx: held.nx, ny: held.ny })
+        sendInput({ type: 'mouse', event: 'mouseReleased', button: held.button, buttons: 0, clickCount: held.clickCount || 1, nx: held.nx, ny: held.ny }, true)
       }
       const flushSink = () => {
         const sink = sinkRef.current
         if (!sink) return
         const text = sink.value
         sink.value = ''
-        if (text) sendInput({ type: 'text', text: text.slice(0, 2048) })
+        if (text && view.status !== 'error') sendInput({ type: 'text', text: text.slice(0, 2048) })
       }
       const onKeyDown = (event) => {
         if (!visible || event.isComposing || event.key === 'Process' || event.key === 'Dead' || event.key === 'Unidentified') return
-        const modifier = event.ctrlKey || event.metaKey
+        const modifier = event.metaKey || (event.ctrlKey && !event.altKey)
         const lower = typeof event.key === 'string' ? event.key.toLowerCase() : ''
+        if (view.status === 'error') {
+          // Leave plain Tab/Shift+Tab available for moving focus to Retry, but
+          // keep outer-window shortcut protection and block hidden input/paste.
+          if (modifier && !event.altKey && lower === 'v' && !event.shiftKey) { event.preventDefault(); event.stopPropagation(); return }
+          if (modifier && ['w', 't', 'n', 'l'].includes(lower)) { event.preventDefault(); event.stopPropagation(); return }
+          if (['F11', 'F12'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); return }
+          if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) return
+          event.preventDefault(); event.stopPropagation(); return
+        }
+        if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey && event.code === 'Tab') {
+          event.preventDefault(); event.stopPropagation()
+          try { sinkRef.current?.blur() } catch {}
+          return
+        }
         if (modifier && !event.altKey && lower === 'v' && !event.shiftKey) return // Paste arrives through the hidden text sink.
         // Do not let viewing shortcuts close or navigate the outer DSH window.
         if (modifier && ['w', 't', 'n', 'l'].includes(lower)) { event.preventDefault(); event.stopPropagation(); return }
@@ -746,10 +888,13 @@ window.__ModuleLoader__.load({
         let code = event.code || ''
         let vk = event.keyCode || 0
         let printable = false
-        if (key === ' ') { code = 'Space'; vk = 32; printable = !modifier && !event.altKey }
+        const altGr = !IS_MAC && event.ctrlKey && event.altKey && !event.metaKey
+        const macOptionText = IS_MAC && event.altKey && !event.ctrlKey && !event.metaKey
+        const canType = !modifier && (!event.altKey || altGr || macOptionText)
+        if (key === ' ') { code = 'Space'; vk = 32; printable = canType }
         else if (typeof key === 'string' && key.length === 1) {
-          if (!vk) vk = key.toUpperCase().charCodeAt(0)
-          printable = !modifier && !event.altKey
+          if (!vk && key.charCodeAt(0) < 128) vk = key.toUpperCase().charCodeAt(0)
+          printable = canType
         } else {
           const definition = KEY_DEFS[event.code] || KEY_DEFS[key]
           if (!definition) return
@@ -761,29 +906,32 @@ window.__ModuleLoader__.load({
         const params = { type: 'key', event: 'keyDown', key, code, vk, modifiers: modifiersOf(event) }
         if (printable) params.text = key
         sendInput(params)
-        pressedRef.current.add(code)
+        pressedRef.current.set(code, { key, vk })
       }
       const onKeyUp = (event) => {
         if (!visible || event.isComposing) return
-        const code = event.code || (event.key === ' ' ? 'Space' : event.key)
-        if (!pressedRef.current.has(code)) return
+        let code = event.code || (event.key === ' ' ? 'Space' : event.key)
+        let stored = pressedRef.current.get(code)
+        if (!stored) {
+          const definition = KEY_DEFS[code] || KEY_DEFS[event.key]
+          if (definition && pressedRef.current.has(definition.code)) {
+            code = definition.code
+            stored = pressedRef.current.get(code)
+          }
+        }
+        if (!stored) return
         pressedRef.current.delete(code)
         event.preventDefault(); event.stopPropagation()
-        sendInput({ type: 'key', event: 'keyUp', key: event.key === ' ' ? ' ' : event.key, code, vk: event.keyCode || 0, modifiers: modifiersOf(event) })
+        sendInput({ type: 'key', event: 'keyUp', key: stored.key, code, vk: stored.vk, modifiers: modifiersOf(event) }, true)
       }
-      const onBlur = () => {
-        for (const code of pressedRef.current) sendInput({ type: 'key', event: 'keyUp', key: '', code, vk: 0, modifiers: 0 })
-        pressedRef.current.clear()
-        const held = pointerRef.current
-        pointerRef.current = null
-        // Losing focus while holding the mouse should not strand a press in
-        // the remote page. Release at the last known point before clearing it.
-        if (held) sendInput({ type: 'mouse', event: 'mouseReleased', button: held.button, buttons: 0, nx: held.nx, ny: held.ny })
-      }
+      // Losing focus, switching channels, or entering the error overlay must not
+      // strand a held mouse button or key in the remote page.
+      const onBlur = () => { releaseHeldInputs(); clickRef.current = null }
 
       return h('div', { className: 'dfy-pane', hidden: !visible, 'aria-busy': view.status === 'connecting' || view.loading || view.status === 'loading' },
         h('div', {
           ref: screenRef, className: 'dfy-screen', role: 'group', 'aria-label': t('stage.input'), tabIndex: 0,
+          title: t('stage.releaseHint'),
           onFocus: (event) => { if (event.target === event.currentTarget) focusSink() },
           onKeyDown, onKeyUp, onBlur, onPointerDown, onPointerMove, onPointerUp, onMouseUp, onPointerCancel, onLostPointerCapture: onPointerCancel,
           onContextMenu: event => event.preventDefault(), onDragStart: event => event.preventDefault(),
@@ -796,6 +944,7 @@ window.__ModuleLoader__.load({
           onInput: (event) => { if (!compositionRef.current && !event.nativeEvent.isComposing) flushSink() },
           onPaste: (event) => {
             event.preventDefault(); event.stopPropagation()
+            if (view.status === 'error') return
             const text = event.clipboardData ? event.clipboardData.getData('text/plain') : ''
             if (text) sendInput({ type: 'text', text: text.replace(/\r\n/g, '\n').slice(0, 2048) })
           },
