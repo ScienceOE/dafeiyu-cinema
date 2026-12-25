@@ -4,7 +4,7 @@
 
 一个为 DeepSeek Harness 制作的第三方侧栏观影插件。点左侧栏的「大肥鱼影院」，从 **哔哩哔哩、抖音、腾讯视频、快手** 里挑一个频道，就能在 DSH 主工作区里登录、搜索和看视频。
 
-> 第三方插件，包名 `@local/dafeiyu-cinema`，当前版本 **1.3.1**，MIT 许可。不是 DeepSeek 官方插件。当前仓库处于私有维护阶段，暂未公开发布。
+> 第三方插件，包名 `@local/dafeiyu-cinema`，当前版本 **1.4.0**，MIT 许可。不是 DeepSeek 官方插件。当前仓库处于私有维护阶段，暂未公开发布。
 
 ## 怎么用
 
@@ -31,7 +31,7 @@
 
 1. **Windows 默认使用系统安装的 Microsoft Edge，找不到时回退 Google Chrome。** Host 先按浏览器产品检查所有常见安装根目录，再找下一个产品（Edge 常见于 `Program Files (x86)`）；有效的 `DSH_DAFEIYU_BROWSER` 环境变量仍可显式覆盖默认选择。macOS/Linux 保持原有候选顺序。Edge 使用 `$DSH_HOME/dafeiyu-cinema/browser-profile-edge`，Chrome 继续使用原有的 `$DSH_HOME/dafeiyu-cinema/browser-profile`，四个频道在同一后端的资料目录内共用站点数据。每个资料目录的 `browser.pid` 和自己的 `DevToolsActivePort` 配对，避免回退时误连或误停另一个引擎的进程。启动失败会区分“未找到浏览器”和“浏览器已找到但启动失败”。
 2. **切换引擎时继续共用加密 Cookie 备份。** 备份文件是 `$DSH_HOME/dafeiyu-cinema/cookie-vault.bin`，位于两个资料目录之外。停用 1.2.0 的 Chrome Host 时会先抓最终快照；1.3.0 的 Edge Host 启动后先把尚未过期的备份还原到新的 Edge 资料目录，再打开站点。Chrome 原有的独立资料目录保留作回退，不会交给 Edge 使用。站点的 Web Storage、Service Worker 或 IndexedDB 不会跨引擎复制；若某个站点除 Cookie 外还依赖这些本地数据或设备绑定，仍可能需要重新登录。
-3. Chromium（Edge 或 Chrome）以 `Page.startScreencast` 输出 **JPEG 质量 95**；Host 取最新画面并按约 75 ms 合并节流，通过 DSH `webServer` 的鉴权路由 `/dafeiyu-cinema/api/events` 以 SSE 发给本机已登录的 DSH 客户端。每个订阅者最多保留一个待发新帧，向慢客户端写入时尊重 Node 的 `drain` 背压，不把每一张 JPEG 都排入内存。客户端把位图完整解码后画到 Canvas，旧帧不会和新帧混在页面上。
+3. Chromium（Edge 或 Chrome）以 `Page.startScreencast` 输出 **JPEG 质量 95**；Host 取最新画面并自适应节流：连续变化或播放时目标间隔约 **40 ms**，最近有鼠标/键盘操作后的短窗口也使用快档，页面安静后自动回到 **75 ms**。质量保持 95 不变，静止页面因为 Chromium 需等 ack 才发下一帧，不会额外占用采集。画面通过 DSH `webServer` 的鉴权路由 `/dafeiyu-cinema/api/events` 以 SSE 发给本机已登录的 DSH 客户端；每个订阅者最多保留一个待发新帧，向慢客户端写入时尊重 Node 的 `drain` 背压。客户端把位图完整解码后画到 Canvas，旧帧不会和新帧混在页面上。
 4. 鼠标、滚轮、键盘和粘贴经已鉴权路由发回 Host，由 Host 转成 Chromium DevTools Input 事件。隐藏的输入代理用于处理焦点与中文输入法。客户端自行计算鼠标连击次数（1–3），避免依赖在 `pointerdown` 上为 0 的 `PointerEvent.detail`；Host 在 1.5 倍渲染密度下补偿 Chromium 对滚轮增量的缩放。Ctrl+Shift+Tab 退出舞台的键盘捕获。输入队列有界、会合并连续鼠标移动，离开频道时丢弃过期输入并保留最后的释放事件。
 5. 站点由后台浏览器解码播放，**声音不包含在 JPEG 帧里**，由浏览器自己处理；未进行听感/扬声器输出验收。由于整页是 JPEG 串流，文字锐度、动态流畅度仍不及直接用原生浏览器；质量 95 明显优于早期质量 72，但并非原生矢量清晰度。实测 Edge 159 与 Chrome 159 的 screencast 仍输出 CSS 大小的帧（例如请求 1656×882、DPR 1.5 时实际 JPEG 仍为 1656×882）；`devicePixelRatio=1.5` 只是更高密度渲染提示，不等同真正超采样。**换用 Edge 是为了 Windows 自带浏览器的可用性与兼容性，不会提高串流清晰度上限。**
 
@@ -59,19 +59,26 @@
 2. 在 DSH 的插件管理界面使用本地目录安装功能，选择包含 `package.json` 的仓库根目录，然后启用「大肥鱼影院」。不要手动编辑 profile 的 `package.json` 或 `cordis.patch.yml`。
 3. 需要离线安装包时，在仓库根目录运行 `npm pack`；包内只包含运行和显示所需文件，无依赖安装步骤。生成的 `.tgz` 是可重新安装的归档，不随 Git 提交。
 
-升级或切换 Host 代码后，应重新加载插件并核对实际运行的浏览器。DSH 可能缓存已经加载的 CommonJS 模块；本版使用版本化文件名的 Host（`host-1.3.1.cjs`），以便原地更新时加载新代码。
+升级或切换 Host 代码后，应重新加载插件并核对实际运行的浏览器。DSH 可能缓存已经加载的 CommonJS 模块；本版使用版本化文件名的 Host（`host-1.4.0.cjs`），以便原地更新时加载新代码。
 
 ### 文件
 
 - `client.js`：浏览器端 React（原生 `createElement`，无 JSX 构建步骤）主面板、Canvas、输入代理、工具栏、选站首页、中英文字典、主题样式、鲸鱼图引用与错误提示。
-- `host-1.3.1.cjs`：本机 Host 浏览器服务、Edge 优先/Chrome 回退选择、引擎隔离的资料目录与 PID、SSE 与命令路由、CookieVault、异步 DPAPI、帧节流/合流与慢订阅者背压、Chromium CDP 控制与输入转发、清理/重启逻辑。
+- `host-1.4.0.cjs`：本机 Host 浏览器服务、Edge 优先/Chrome 回退选择、引擎隔离的资料目录与 PID、SSE 与命令路由、CookieVault、异步 DPAPI、自适应 40/75 ms 帧节流/合流与慢订阅者背压、串流失败状态、Chromium CDP 控制与输入转发、清理/重启逻辑。
 - `index.js`：注册 Host `webServer` 路由与生命周期，激活失败/卸载时关闭所拥有的浏览器进程。
 - `assets/deepseek-whale.png`：项目主视觉图（1,648,685 字节，SHA-256 `30c9271ec44a66cd3f9f506bc38053e0e133a64a0a88fd98ccc3d09e3c6b0421`）。
 - `icon.svg`：原创 36×36 矢量鱼图标；`locale/*.json`：中英插件管理标题与描述；`cordis.patch.yml`、`package.json`、`LICENSE`。
 
 ## 验证摘要
 
-2026-12-25 在 Windows 的 DSH Desktop `0.4.0-alpha.1`、Edge 159（`Edg/159.0.4402.78`）上完成 1.3.1 隔离回归；1.3.0 的历史验证还使用过 Chrome 159。自动化检查只使用独立的临时资料目录、自有回环测试页和**合成 Cookie**，不使用真实账号的 Cookie 或凭据。以下记录为人工整理摘要，不是随包提供的完整测试套件。
+2026-12-25 在 Windows 的 DSH Desktop `0.4.0-alpha.1`、Edge 159（`Edg/159.0.4402.78`）上完成 1.4.0 隔离回归；1.3.1/1.3.0 的验证使用过相同的临时资料目录、自有回环测试页和**合成 Cookie**，不使用真实账号的 Cookie 或凭据；1.3.0 的历史验证还使用过 Chrome 159。以下记录为人工整理摘要，不是随包提供的完整测试套件。
+
+**1.4.0 回归摘要**
+
+- **真实 Edge 帧间隔对比**：同一持续动画合成页面依次经过 1.3.1 与 1.4.0。1.3.1（固定 75 ms 档）3.5 秒收到 42 帧、约 12.0 fps，帧间隔 p50 83.7 ms / p95 89.2 ms；1.4.0 收到 71 帧、约 20.3 fps，p50 49.9 ms / p95 53.4 ms，连续变化期间目标档位为 40 ms。动画停止并等待尾窗结束后不再收到新帧，目标档位回到 75 ms；随后鼠标输入使档位立即回到 40 ms，输入低延迟窗口约 0.9 秒。
+- **串流错误与重试**：模型注入连续 5 次 `Page.startScreencast` 失败后，Host 广播 `stream-failed` 错误状态；真实客户端包显示本地化“画面串流没有启动”提示并关闭失效 EventSource。点击“再试一次”会发送 `retry` 命令、建立新串流并清除错误遮罩；真实页面错误和 Host 警告均为 0。
+- **真实站点冒烟（全新未登录隔离 Edge 资料目录）**：B站、抖音、腾讯视频、快手四个主页均到达 ready 并收到 1280×760 的有效 JPEG，Host 无警告。B站在一次运行中点击公开推荐卡后进入公开视频页，页面视频实测 `paused=false`、`currentTime=0.535` 秒、`readyState=4`；另一次同样进入视频页但播放状态未确认，站点行为存在波动。本次没有登录、没有操作会员/付费内容，也不把该短测当作音频或长期播放验收。
+- 以上档位与帧率为本机合成页面的短时结果，不代表所有真实站点，也未量化 CPU、功耗或音频表现。
 
 **1.3.1 回归摘要**
 
@@ -92,7 +99,7 @@
 
 ## 开发与维护
 
-当前仓库为私有维护阶段，暂未接受外部 Issue 或 Pull Request。改动 `host-1.3.1.cjs`、`client.js` 等运行时代码后，请至少用临时 `DSH_HOME` 与独立浏览器资料目录验证，不要用真实账号或生产 Cookie 做测试；提交日志、截图、录制或测试数据前请移除个人账号、头像昵称、推荐内容、本机用户名/路径、会话 ID、令牌和其他隐私信息。
+当前仓库为私有维护阶段，暂未接受外部 Issue 或 Pull Request。改动 `host-1.4.0.cjs`、`client.js` 等运行时代码后，请至少用临时 `DSH_HOME` 与独立浏览器资料目录验证，不要用真实账号或生产 Cookie 做测试；提交日志、截图、录制或测试数据前请移除个人账号、头像昵称、推荐内容、本机用户名/路径、会话 ID、令牌和其他隐私信息。
 
 ## 许可
 

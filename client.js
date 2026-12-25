@@ -60,6 +60,7 @@ window.__ModuleLoader__.load({
       'error.retry': '再试一次', 'error.external': '在浏览器中打开', 'error.crashed': '这个频道的页面意外退出了，点一下重试就能重新开演。',
       'error.failed': '页面没有成功接通（{detail}）。',
       'error.browserStart': '已找到浏览器，但后台影院浏览器启动失败。请确认浏览器可以正常运行后重试。',
+      'error.streamFailed': '页面已经打开，但画面串流没有启动。可以点「再试一次」重新接通。',
       'stage.input': '与当前频道页面交互，按 Ctrl+Shift+Tab 退出键盘控制', 'stage.releaseHint': 'Ctrl+Shift+Tab 退出键盘控制',
       'errors.offline': '网络好像断开了，请重新连接后再试。',
       'errors.notFound': '找不到这个站点，请检查网络或 DNS 后重试。',
@@ -104,6 +105,7 @@ window.__ModuleLoader__.load({
       'error.retry': 'Try again', 'error.external': 'Open in browser', 'error.crashed': 'The page for this channel stopped unexpectedly. Retry to bring it back.',
       'error.failed': 'The page could not be connected ({detail}).',
       'error.browserStart': 'The browser was found, but its background cinema process failed to start. Check that the browser can run, then try again.',
+      'error.streamFailed': 'The page opened, but its screen stream did not start. Choose Try again to reconnect.',
       'stage.input': 'Interact with the current channel page. Press Ctrl+Shift+Tab to leave keyboard capture.',
       'stage.releaseHint': 'Ctrl+Shift+Tab leaves keyboard capture',
       'errors.offline': 'You appear to be offline. Reconnect and try again.',
@@ -124,6 +126,7 @@ window.__ModuleLoader__.load({
       if (error.code === 'crashed') return t('error.crashed')
       if (error.code === 'browser-unavailable') return t('error.unsupported')
       if (error.code === 'browser-start-failed') return t('error.browserStart')
+      if (error.code === 'stream-failed') return t('error.streamFailed')
       if (error.code === 'service-unavailable') return t('error.service')
       if (error.code === 'other') return t('errors.other', { code: error.detail || '?' })
       if (ERROR_CODES.has(error.code)) return t('errors.' + error.code)

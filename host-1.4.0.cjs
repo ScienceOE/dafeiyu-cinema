@@ -23,9 +23,19 @@ const API_PREFIX = '/dafeiyu-cinema/api'
 // the requested five-to-seven-day window. A site may set a longer expiry.
 const RETENTION_DAYS = 6
 const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000
-// Deliver a paced, coalesced stream. Acking every raw Chromium frame lets a
-// 60Hz video overwhelm the client and can leave old frames queued in SSE.
+// Deliver a paced, coalesced stream. Active playback or recent input uses a
+// shorter interval; an idle page returns to the calmer rate. Because Chromium
+// only sends another frame after an ack, a static page costs no extra frames.
 const FRAME_INTERVAL_MS = 75
+const ACTIVE_FRAME_INTERVAL_MS = 40
+// A raw frame arriving within this gap means the page is still changing. Keep
+// fast pacing for a short trailing window, then fall back automatically.
+const ACTIVE_FRAME_GAP_MS = 160
+const ACTIVE_FRAME_HOLD_MS = 450
+// Mouse/keyboard input can produce sparse frames (hover, cursor, menu). Give
+// that interaction a longer low-latency window even when no video is playing.
+const INPUT_LOW_LATENCY_MS = 900
+const NAVIGATION_LOW_LATENCY_MS = 1400
 // Text-forward pages need more chroma/luma detail than a default video stream.
 // Screencast is still JPEG; 95 is a high-fidelity transport, not native vector text.
 const FRAME_JPEG_QUALITY = 95
@@ -966,6 +976,7 @@ class CinemaHost {
       platform, targetId, sessionId, status: 'connecting', loading: true, title: '', url: this.platformHome[platform] || '', canGoBack: false, canGoForward: false,
       error: undefined, history: [], historyIndex: -1, mainFrameId: undefined, mainDocumentRequest: undefined, firstHttpSeen: false,
       viewport: safeViewport, subscribers: new Set(), frame: undefined, frameSeq: 0, screencasting: false, castWanted: false, castPending: undefined,
+      lowLatencyUntil: Date.now() + NAVIGATION_LOW_LATENCY_MS, lastRawFrameAt: 0,
       removed: false, lastState: '',
     }
     this.tabs.set(platform, tab)
@@ -1003,6 +1014,7 @@ class CinemaHost {
 
   async navigateUrl(tab, url) {
     if (!tab || tab.removed || !this.cdp) return
+    this.boostLatency(tab, NAVIGATION_LOW_LATENCY_MS)
     tab.status = tab.status === 'ready' ? 'ready' : 'loading'; tab.loading = true; tab.error = undefined
     clearTimeout(tab.timeout)
     tab.timeout = setTimeout(() => { if (tab.status !== 'ready' && tab.status !== 'error' && !tab.removed) this.failTab(tab, { code: 'timeout' }) }, 35000); tab.timeout.unref?.()
@@ -1014,6 +1026,7 @@ class CinemaHost {
     const next = this.safeViewport(viewport)
     if (next.width === tab.viewport.width && next.height === tab.viewport.height && next.dpr === tab.viewport.dpr) return
     tab.viewport = next
+    this.boostLatency(tab)
     if (!this.cdp || tab.removed) return
     try {
       await this.cdp.send('Emulation.setDeviceMetricsOverride', { width: next.width, height: next.height, deviceScaleFactor: next.dpr, mobile: false }, tab.sessionId)
@@ -1026,29 +1039,67 @@ class CinemaHost {
     } catch {}
   }
 
+  targetFrameInterval(tab, now = Date.now()) {
+    return now < (tab.lowLatencyUntil || 0) ? ACTIVE_FRAME_INTERVAL_MS : FRAME_INTERVAL_MS
+  }
+
+  armFrameTimer(tab, wait) {
+    if (tab.frameTimer || tab.removed || !tab.screencasting) return
+    tab.frameTimer = setTimeout(() => {
+      tab.frameTimer = undefined
+      if (!tab.removed && tab.screencasting) this.publishFrame(tab)
+    }, Math.max(1, wait))
+    tab.frameTimer.unref?.()
+  }
+
+  rescheduleFrame(tab, now = Date.now()) {
+    if (!tab || tab.removed || !tab.screencasting || tab.pendingFrameAck === undefined) return
+    if (tab.frameTimer) { clearTimeout(tab.frameTimer); tab.frameTimer = undefined }
+    const wait = Math.max(0, (tab.lastFrameSentAt || 0) + this.targetFrameInterval(tab, now) - now)
+    if (wait === 0) this.publishFrame(tab)
+    else this.armFrameTimer(tab, wait)
+  }
+
+  boostLatency(tab, duration = INPUT_LOW_LATENCY_MS) {
+    if (!tab || tab.removed) return
+    const now = Date.now()
+    tab.lowLatencyUntil = Math.max(tab.lowLatencyUntil || 0, now + duration)
+    // A frame may already be waiting for the old 75 ms slot. Pull it forward.
+    this.rescheduleFrame(tab, now)
+  }
+
   async startScreencast(tab) {
     tab.castWanted = true
     if (tab.removed || !this.cdp || tab.screencasting) return
     if (tab.castPending) return tab.castPending
     tab.castPending = (async () => {
       let lastError
-      for (let attempt = 0; attempt < 5 && tab.castWanted && !tab.removed && this.cdp; attempt++) {
+      // Fast failures still get five short retries. Slow/unresponsive CDP
+      // commands share a fixed budget so the user sees "stream failed" within
+      // a predictable time instead of waiting several minutes.
+      const deadline = Date.now() + 15000
+      for (let attempt = 0; attempt < 5 && tab.castWanted && !tab.removed && this.cdp && Date.now() < deadline; attempt++) {
         try {
           // A freshly attached headless target can need a beat before it is active.
-          await this.cdp.send('Target.activateTarget', { targetId: tab.targetId }, undefined, 5000).catch(() => {})
-          await this.cdp.send('Page.bringToFront', {}, tab.sessionId, 5000).catch(() => {})
+          await this.cdp.send('Target.activateTarget', { targetId: tab.targetId }, undefined, Math.min(2500, Math.max(500, deadline - Date.now()))).catch(() => {})
+          await this.cdp.send('Page.bringToFront', {}, tab.sessionId, Math.min(2500, Math.max(500, deadline - Date.now()))).catch(() => {})
           const { width, height, dpr } = tab.viewport
-          await this.cdp.send('Page.startScreencast', { format: 'jpeg', quality: FRAME_JPEG_QUALITY, maxWidth: Math.round(width * dpr), maxHeight: Math.round(height * dpr), everyNthFrame: 1 }, tab.sessionId)
+          await this.cdp.send('Page.startScreencast', { format: 'jpeg', quality: FRAME_JPEG_QUALITY, maxWidth: Math.round(width * dpr), maxHeight: Math.round(height * dpr), everyNthFrame: 1 }, tab.sessionId, Math.max(500, deadline - Date.now()))
           tab.screencasting = true; tab.lastFrameAt = Date.now(); lastError = undefined
           break
         } catch (error) {
           lastError = error
-          if (attempt < 4) await sleep(350)
+          if (attempt < 4 && Date.now() + 350 < deadline) await sleep(Math.min(350, deadline - Date.now()))
         }
       }
       tab.castPending = undefined
-      if (lastError) this.logger.warn('Dafeiyu Cinema: screencast could not start: ' + lastError.message)
-      else if (!tab.castWanted || !tab.subscribers.size) await this.stopScreencast(tab)
+      if (lastError) {
+        this.logger.warn('Dafeiyu Cinema: screencast could not start: ' + lastError.message)
+        if (tab.castWanted && !tab.removed && this.cdp && this.tabs.get(tab.platform) === tab) {
+          tab.castWanted = false
+          this.failTab(tab, { code: 'stream-failed' })
+        }
+      } else if (!tab.castWanted || !tab.subscribers.size) await this.stopScreencast(tab)
     })()
     return tab.castPending
   }
@@ -1082,16 +1133,14 @@ class CinemaHost {
     tab.frame = frame.data
     tab.pendingFrameAck = frame.sessionId
     const now = Date.now()
-    const wait = Math.max(0, (tab.lastFrameSentAt || 0) + FRAME_INTERVAL_MS - now)
+    if (tab.lastRawFrameAt && now - tab.lastRawFrameAt <= ACTIVE_FRAME_GAP_MS) {
+      tab.lowLatencyUntil = Math.max(tab.lowLatencyUntil || 0, now + ACTIVE_FRAME_HOLD_MS)
+    }
+    tab.lastRawFrameAt = now
+    const wait = Math.max(0, (tab.lastFrameSentAt || 0) + this.targetFrameInterval(tab, now) - now)
     if (wait === 0) {
       this.publishFrame(tab)
-    } else if (!tab.frameTimer) {
-      tab.frameTimer = setTimeout(() => {
-        tab.frameTimer = undefined
-        if (!tab.removed && tab.screencasting) this.publishFrame(tab)
-      }, wait)
-      tab.frameTimer.unref?.()
-    }
+    } else this.armFrameTimer(tab, wait)
   }
 
   publishFrame(tab) {
@@ -1222,6 +1271,7 @@ class CinemaHost {
     if (!tab || tab.removed) throw Object.assign(new Error('Channel is not open'), { status: 404 })
     if (action === 'input') { await this.input(tab, payload.event); return { ok: true } }
     if (!this.cdp) throw Object.assign(new Error('Browser is not available'), { status: 503 })
+    this.boostLatency(tab, NAVIGATION_LOW_LATENCY_MS)
     switch (action) {
       case 'back': if (tab.canGoBack && tab.historyIndex > 0) { await this.cdp.send('Page.navigateToHistoryEntry', { entryId: tab.history[tab.historyIndex - 1].id }, tab.sessionId); tab.loading = true; this.broadcastState(tab) } break
       case 'forward': if (tab.canGoForward && tab.historyIndex >= 0) { await this.cdp.send('Page.navigateToHistoryEntry', { entryId: tab.history[tab.historyIndex + 1].id }, tab.sessionId); tab.loading = true; this.broadcastState(tab) } break
@@ -1234,6 +1284,7 @@ class CinemaHost {
 
   async input(tab, event) {
     if (!this.cdp || !event || typeof event !== 'object') return
+    this.boostLatency(tab)
     const { width, height } = tab.viewport
     const number = value => Number.isFinite(Number(value)) ? Number(value) : 0
     const x = Math.max(0, Math.min(width, Math.round(number(event.nx) * width)))
@@ -1381,4 +1432,8 @@ class CinemaHost {
   }
 }
 
-module.exports = { CinemaHost, CookieVault, SecretBox, API_PREFIX, RETENTION_DAYS, RETENTION_MS, HOME, POPUP_COMPAT_SCRIPT, executableCandidates, findBrowser, isEdgeExecutable, isEdgeBrowser, browserProfileDirectory }
+module.exports = {
+  CinemaHost, CookieVault, SecretBox, API_PREFIX, RETENTION_DAYS, RETENTION_MS, HOME, POPUP_COMPAT_SCRIPT,
+  FRAME_INTERVAL_MS, ACTIVE_FRAME_INTERVAL_MS, ACTIVE_FRAME_GAP_MS, ACTIVE_FRAME_HOLD_MS, INPUT_LOW_LATENCY_MS, NAVIGATION_LOW_LATENCY_MS,
+  executableCandidates, findBrowser, isEdgeExecutable, isEdgeBrowser, browserProfileDirectory,
+}
