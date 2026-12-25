@@ -1,0 +1,27 @@
+# Runtime data, credentials and local browser profiles must never enter Git.
+browser-profile/
+browser-profile-*/
+browser.pid
+DevToolsActivePort
+cookie-vault.bin
+local-vault.key
+.credentials.yaml
+.env
+.env.*
+
+# Local verification material may contain personal account UI or paths.
+verification/
+screenshots/private/
+/*.png
+/*.jpg
+/*.jpeg
+/*.webm
+/*.mp4
+*.log
+*.tgz
+
+# Dependencies, build output and tool caches.
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
