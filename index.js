@@ -6,7 +6,7 @@
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { CinemaHost, API_PREFIX } = require('./host-1.4.0.cjs')
+const { CinemaHost, API_PREFIX } = require('./host-1.5.0.cjs')
 
 export const inject = ['webServer']
 

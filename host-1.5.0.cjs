@@ -45,6 +45,10 @@ const HOME = Object.freeze({
   douyin: 'https://www.douyin.com/',
   tencent: 'https://v.qq.com/',
   kuaishou: 'https://www.kuaishou.com/',
+  twitch: 'https://www.twitch.tv/',
+  netflix: 'https://www.netflix.com/',
+  youtube: 'https://www.youtube.com/',
+  tiktok: 'https://www.tiktok.com/',
 })
 const PAUSE_SCRIPT = "(function(){for(const item of document.querySelectorAll('video,audio')){try{if(!item.paused)item.pause()}catch{}}return true})()"
 const TITLE_SCRIPT = "document.title"
@@ -1019,7 +1023,14 @@ class CinemaHost {
     clearTimeout(tab.timeout)
     tab.timeout = setTimeout(() => { if (tab.status !== 'ready' && tab.status !== 'error' && !tab.removed) this.failTab(tab, { code: 'timeout' }) }, 35000); tab.timeout.unref?.()
     this.broadcastState(tab)
-    try { await this.cdp.send('Page.navigate', { url }, tab.sessionId) } catch (error) { this.failTab(tab, { code: 'other', detail: 'navigation failed' }) }
+    try {
+      const result = await this.cdp.send('Page.navigate', { url }, tab.sessionId)
+      const failure = result?.errorText ? networkFailure(result.errorText) : undefined
+      if (failure) this.failTab(tab, failure)
+    } catch (error) {
+      if (/timed out/i.test(error?.message || '')) this.failTab(tab, { code: 'timeout' })
+      else this.failTab(tab, { code: 'other', detail: 'navigation failed' })
+    }
   }
 
   async resize(tab, viewport) {
