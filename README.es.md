@@ -11,6 +11,8 @@ Un plugin de cine de código abierto para la barra lateral de DeepSeek Harness. 
 > **Solo para DSH `0.3.0-rc.4`.** Las funciones y el código de ejecución coinciden con la rama main 1.6.0; esta rama solo cambia la versión del paquete, `engines.dsh` y la documentación específica de la rama. Para DSH `0.4.0-alpha.1`, usa la versión principal 1.6.0. Los rangos de versión y los paquetes son distintos; no instales ambas compilaciones.
 >
 > **Proyecto personal:** desarrollado y mantenido únicamente por su autor. No se aceptan desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni ofertas de terceros para asumir el mantenimiento. GitHub Issues y Discussions están cerrados. Puedes hacer un fork bajo la licencia MIT para tu propio uso, pero el proyecto original no fusionará cambios externos.
+>
+> **Alcance del soporte:** este es un plugin de código abierto mantenido personalmente, y solo se garantizan los entornos verificados por el autor. Si aparecen problemas de instalación o funcionamiento en otros sistemas, navegadores o entornos de sitios web, resuélvelos por tu cuenta, crea un fork y modifícalo, o pide ayuda a un agente local. El autor no proporciona adaptación para entornos concretos, no atiende solicitudes de funciones ni ofrece soporte de mantenimiento.
 
 ## Canales compatibles
 

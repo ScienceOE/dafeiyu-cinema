@@ -11,6 +11,8 @@ An open-source sidebar cinema plugin for DeepSeek Harness. Click **Dafeiyu Cinem
 > **Applicable DSH: `0.3.0-rc.4` only.** Features and runtime code match main 1.6.0; this branch only changes the package version, `engines.dsh`, and branch-specific documentation. For DSH `0.4.0-alpha.1`, use main 1.6.0. The builds have different version ranges and packages; do not install both.
 >
 > **Personal project:** developed and maintained solely by its author. External development, maintenance, pull requests, co-maintenance, and offers to take over maintenance are not accepted. GitHub Issues and Discussions are closed. You are welcome to fork it under the MIT License for your own use, but upstream will not merge outside changes.
+>
+> **Support scope:** This is a personally maintained open-source plugin, and only environments verified by the author are guaranteed. For installation or runtime issues on other systems, browsers, or sites, please troubleshoot them yourself, fork and modify the project, or ask a local agent for help. The author does not provide individual environment adaptation, feature requests, or maintenance support.
 
 ## Supported channels
 
