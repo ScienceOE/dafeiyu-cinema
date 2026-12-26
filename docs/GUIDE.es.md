@@ -6,7 +6,7 @@ Dafeiyu Cinema es un plugin personal de afición para DeepSeek Harness. No es un
 
 ## Empezar a ver
 
-1. Instala el Release que coincida con tu versión de DSH. La compilación principal está destinada a DSH `0.4.0-alpha.1`; DSH `0.3.0-rc.4` tiene un Release de compatibilidad independiente. No instales ambas compilaciones a la vez.
+1. Instala el Release que coincida con tu versión de DSH. La compilación principal existente `1.6.0` es compatible con DSH `0.4.0-rc.1` y se ha sometido a una prueba de humo en Windows Desktop + Edge (activación del plugin, inicio del cine y página real de Bilibili con fotogramas en tiempo real); esto no supone una repetición completa de las pruebas de otros sitios ni de todas las funciones. DSH `0.3.0-rc.4` tiene un Release de compatibilidad independiente. No instales ambas compilaciones a la vez.
 2. Haz clic en **Dafeiyu Cinema** en la barra lateral de DSH.
 3. Elige uno de los ocho canales e inicia sesión, busca o navega en la página propia de ese sitio dentro del panel. Cada canal tiene su propia pestaña; los canales abiertos siguen cargados al cambiar de uno a otro.
 
