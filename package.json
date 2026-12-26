@@ -1,10 +1,16 @@
 {
-  "name": "@local/dafeiyu-cinema",
-  "version": "1.4.0",
-  "private": true,
-  "description": "大肥鱼影院：在 DSH 左侧栏打开四个国内视频站点，等 Agent 时摸一会儿鱼。",
+  "name": "dafeiyu-cinema",
+  "version": "1.5.0",
+  "description": "大肥鱼影院：在 DSH 左侧栏打开八个视频与直播站点，等 Agent 时摸一会儿鱼。",
   "type": "module",
   "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cinema",
+    "video"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ScienceOE/dafeiyu-cinema.git"
@@ -25,7 +31,7 @@
   },
   "files": [
     "index.js",
-    "host-1.4.0.cjs",
+    "host-1.5.0.cjs",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",

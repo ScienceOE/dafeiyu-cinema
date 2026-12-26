@@ -7,7 +7,7 @@
  * Node, a preload, DSH objects, or access to the browser control channel.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dafeiyu-cinema',
+  id: 'dafeiyu-cinema',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -24,6 +24,10 @@ window.__ModuleLoader__.load({
       { id: 'douyin', glyph: '抖', accent: '#077480' },
       { id: 'tencent', glyph: '腾', accent: '#1C66CA' },
       { id: 'kuaishou', glyph: '快', accent: '#B94B10' },
+      { id: 'twitch', glyph: 'Tw', accent: '#7D4BFF' },
+      { id: 'netflix', glyph: 'N', accent: '#C8102E' },
+      { id: 'youtube', glyph: '▶', accent: '#CC0000' },
+      { id: 'tiktok', glyph: '♪', accent: '#111827' },
     ]
 
     const ZH = {
@@ -31,8 +35,8 @@ window.__ModuleLoader__.load({
       'channels.label': '选择频道',
       'hero.eyebrow': '私人放映室 · 随时开场',
       'hero.title': 'Agent 在忙，\n鱼先游一会儿。',
-      'hero.description': '四个频道，一点开演。登录、搜索、播放，都在这片小天地里完成。',
-      'home.pick': '选个频道，马上开演', 'home.count': '4 个频道',
+      'hero.description': '八个频道，一点开演。登录、搜索、播放，都在这片小天地里完成。',
+      'home.pick': '选个频道，马上开演', 'home.count': '8 个频道',
       'home.note': '登录在站点自己的页面内完成。你输入的按键和粘贴内容只经本机鉴权的影院链路转发给浏览器，本插件不记录、不保存，也不发送给第三方。站点 Cookie 加密保存在这台电脑上，保底约 6 天。',
       'home.noteLoading': '正在检查本机持久化存储…登录数据将加密保存在这台电脑上，保底约 6 天。',
       'home.noteMissing': '未找到 Chrome 或 Edge。安装其中一个浏览器后重新打开影院，即可启用约 6 天的持久登录。',
@@ -43,10 +47,18 @@ window.__ModuleLoader__.load({
       'platform.douyin.name': '抖音', 'platform.douyin.nav': '抖音',
       'platform.tencent.name': '腾讯视频', 'platform.tencent.nav': '腾讯',
       'platform.kuaishou.name': '快手', 'platform.kuaishou.nav': '快手',
+      'platform.twitch.name': 'Twitch', 'platform.twitch.nav': 'Twitch',
+      'platform.netflix.name': 'Netflix（奈飞）', 'platform.netflix.nav': 'Netflix',
+      'platform.youtube.name': 'YouTube', 'platform.youtube.nav': 'YouTube',
+      'platform.tiktok.name': 'TikTok', 'platform.tiktok.nav': 'TikTok',
       'platform.bilibili.desc': '动画、知识、番剧，总有得看。',
       'platform.douyin.desc': '刷点新鲜的，快乐一下。',
       'platform.tencent.desc': '热剧、综艺、电影，慢慢看。',
       'platform.kuaishou.desc': '看看生活，听听老铁的故事。',
+      'platform.twitch.desc': '全球游戏直播与聊天，一起看现场。',
+      'platform.netflix.desc': '电影、剧集与纪录片，按地区和订阅提供。',
+      'platform.youtube.desc': '全球创作者视频、音乐与直播。',
+      'platform.tiktok.desc': '全球短视频与创作者内容。',
       'toolbar.choose': '回到选片首页', 'toolbar.back': '后退', 'toolbar.forward': '前进',
       'toolbar.reload': '刷新页面', 'toolbar.home': '回到频道首页', 'toolbar.loading': '正在加载', 'toolbar.label': '频道工具栏',
       'vault.badge': '登录保底 6 天', 'vault.problem': '登录备份异常',
@@ -76,8 +88,8 @@ window.__ModuleLoader__.load({
       'channels.label': 'Choose a channel',
       'hero.eyebrow': 'A LITTLE CINEMA, JUST FOR YOU',
       'hero.title': 'Your agent’s busy.\nTake a little break.',
-      'hero.description': 'Four channels, one click away. Sign in, search, and press play without leaving your workspace.',
-      'home.pick': 'Pick a channel, start the show', 'home.count': '4 channels',
+      'hero.description': 'Eight channels, one click away. Sign in, search, and press play without leaving your workspace.',
+      'home.pick': 'Pick a channel, start the show', 'home.count': '8 channels',
       'home.note': 'Sign in on each site’s own page. Keystrokes and pastes are relayed only over the authenticated local cinema channel; this plugin does not log, store, or send that input to third parties. Site cookies are encrypted on this computer with a minimum of about 6 days.',
       'home.noteLoading': 'Checking local persistent storage… Sign-in data will be encrypted on this computer with a minimum of about 6 days.',
       'home.noteMissing': 'Chrome or Edge was not found. Install either browser, then reopen the cinema to enable persistent sign-ins for about 6 days.',
@@ -88,10 +100,18 @@ window.__ModuleLoader__.load({
       'platform.douyin.name': 'Douyin', 'platform.douyin.nav': 'Douyin',
       'platform.tencent.name': 'Tencent Video', 'platform.tencent.nav': 'Tencent Video',
       'platform.kuaishou.name': 'Kuaishou', 'platform.kuaishou.nav': 'Kuaishou',
+      'platform.twitch.name': 'Twitch', 'platform.twitch.nav': 'Twitch',
+      'platform.netflix.name': 'Netflix', 'platform.netflix.nav': 'Netflix',
+      'platform.youtube.name': 'YouTube', 'platform.youtube.nav': 'YouTube',
+      'platform.tiktok.name': 'TikTok', 'platform.tiktok.nav': 'TikTok',
       'platform.bilibili.desc': 'Animation, knowledge, and series when you want them.',
       'platform.douyin.desc': 'A little scroll, a little joy.',
       'platform.tencent.desc': 'Series, variety shows, and films to unwind with.',
       'platform.kuaishou.desc': 'Everyday moments and stories from real people.',
+      'platform.twitch.desc': 'Live gaming, chats, and streams from around the world.',
+      'platform.netflix.desc': 'Films, series, and documentaries, where available.',
+      'platform.youtube.desc': 'Videos, music, and live streams from global creators.',
+      'platform.tiktok.desc': 'Short videos and creators from around the world.',
       'toolbar.choose': 'Back to the channel picker', 'toolbar.back': 'Back', 'toolbar.forward': 'Forward',
       'toolbar.reload': 'Reload page', 'toolbar.home': 'Channel home', 'toolbar.loading': 'Loading', 'toolbar.label': 'Channel toolbar',
       'vault.badge': 'Sign-ins: 6-day minimum', 'vault.problem': 'Sign-in backup issue',
@@ -166,7 +186,7 @@ window.__ModuleLoader__.load({
 .dfy-brand-copy { display: flex; flex-direction: column; min-width: 0; }
 .dfy-brand-title { font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: .015em; white-space: nowrap; }
 .dfy-brand-kicker { margin-top: 2px; font-size: 8.5px; font-weight: 600; line-height: 1.25; letter-spacing: .17em; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
-.dfy-channels { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+.dfy-channels { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
 .dfy-channel { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; height: 34px; padding: 0 11px; border: 0; border-radius: 10px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; transition: color .16s ease, background .16s ease; }
 .dfy-channel.is-active { color: var(--dsw-alias-label-primary); font-weight: 600; background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, var(--dsw-alias-bg-layer-1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 24%, transparent); }
 .dfy-glyph { display: inline-grid; place-items: center; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: var(--dfy-accent); color: #FFF8ED; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; }
@@ -259,7 +279,7 @@ window.__ModuleLoader__.load({
 @container dfy-shell (max-width: 790px) {
   .dfy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@container dfy-shell (max-width: 680px) {
+@container dfy-shell (max-width: 900px) {
   .dfy-header { flex-wrap: wrap; height: auto; min-height: 60px; gap: 8px 16px; padding: 11px 16px 8px; }
   .dfy-channels { width: 100%; justify-content: flex-start; gap: 4px; }
   .dfy-channel { padding: 0 10px; }
