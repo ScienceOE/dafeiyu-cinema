@@ -204,6 +204,40 @@ const POPUP_COMPAT_SCRIPT = `(() => {
       return (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password ? url.href : null
     } catch { return null }
   }
+  const nativePreventDefault = Event.prototype.preventDefault
+  const hostPrevented = new WeakMap()
+  try {
+    const descriptor = Object.getOwnPropertyDescriptor(Event.prototype, 'preventDefault')
+    if (descriptor && descriptor.configurable !== false) {
+      Object.defineProperty(Event.prototype, 'preventDefault', {
+        ...descriptor,
+        value: function (...args) {
+          const state = hostPrevented.get(this)
+          if (state) state.siteCancelled = true
+          return Reflect.apply(nativePreventDefault, this, args)
+        },
+      })
+    }
+    const legacy = Object.getOwnPropertyDescriptor(Event.prototype, 'returnValue')
+    if (legacy && legacy.get && legacy.set && legacy.configurable !== false) {
+      Object.defineProperty(Event.prototype, 'returnValue', {
+        ...legacy,
+        get() { const state = hostPrevented.get(this); return state ? !state.siteCancelled : Reflect.apply(legacy.get, this, []) },
+        set(value) {
+          const state = hostPrevented.get(this)
+          if (state && value === false) state.siteCancelled = true
+          return Reflect.apply(legacy.set, this, [value])
+        },
+      })
+    }
+    const prevented = Object.getOwnPropertyDescriptor(Event.prototype, 'defaultPrevented')
+    if (prevented && prevented.get && prevented.configurable !== false) {
+      Object.defineProperty(Event.prototype, 'defaultPrevented', {
+        ...prevented,
+        get() { const state = hostPrevented.get(this); return state ? state.siteCancelled : Reflect.apply(prevented.get, this, []) },
+      })
+    }
+  } catch {}
   window.open = function (url) {
     const href = url === undefined || url === null || url === '' ? null : approved(String(url))
     if (href) { location.assign(href); return window }
@@ -215,8 +249,10 @@ const POPUP_COMPAT_SCRIPT = `(() => {
     }
     return false
   }
-  // Bubble on window after site handlers. Never capture or stop propagation:
-  // frameworks and ordinary click listeners must observe the click first.
+  // Capture on window before site handlers so stopPropagation cannot bypass
+  // the compatibility layer. Never stop propagation: every site listener
+  // still observes the click and may cancel it through preventDefault(),
+  // Event.prototype.preventDefault, or the legacy returnValue = false.
   window.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     const path = typeof event.composedPath === 'function' ? event.composedPath() : []
@@ -233,23 +269,13 @@ const POPUP_COMPAT_SCRIPT = `(() => {
     // Suppress the native popup, but hide that host cancellation from later
     // site listeners so they see the same defaultPrevented value as without
     // this compatibility layer. If they cancel, navigation never starts.
-    const nativePrevent = event.preventDefault
-    let hostPrevented = false
-    let siteCancelled = false
-    try {
-      Object.defineProperty(event, 'preventDefault', {
-        configurable: true,
-        value: function () { if (hostPrevented) siteCancelled = true; return nativePrevent.call(this) },
-      })
-      Object.defineProperty(event, 'defaultPrevented', { configurable: true, get() { return siteCancelled } })
-    } catch {}
-    hostPrevented = true
-    try { nativePrevent.call(event) } catch {}
+    const state = { siteCancelled: false }
+    hostPrevented.set(event, state)
+    try { Reflect.apply(nativePreventDefault, event, []) } catch {}
     window.setTimeout(() => {
-      try { if (!siteCancelled) { try { location.assign(href) } catch {} } }
-      finally { try { delete event.preventDefault; delete event.defaultPrevented } catch {} }
+      if (!state.siteCancelled) { try { location.assign(href) } catch {} }
     }, 0)
-  }, false)
+  }, true)
 })()`
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
