@@ -490,7 +490,7 @@ window.__ModuleLoader__.load({
     function HeroArt() {
       return h('figure', { className: 'dfy-hero-art', 'aria-hidden': 'true' },
         h('div', { className: 'dfy-hero-portrait' },
-          h('img', { src: API_BASE + '/artwork?v=1.1.0', alt: '', draggable: false, decoding: 'async' })))
+          h('img', { src: API_BASE + '/artwork?v=1.6.0', alt: '', draggable: false, decoding: 'async' })))
     }
 
     function Svg({ size = 16, children }) {
@@ -794,6 +794,9 @@ window.__ModuleLoader__.load({
         let decoding = false
         let pendingFrame
         let active = true
+        let activation
+        let resolveActivation
+        const activationReady = new Promise(resolve => { resolveActivation = resolve })
 
         function measure() {
           const rect = screen.getBoundingClientRect()
@@ -807,7 +810,10 @@ window.__ModuleLoader__.load({
         }
         async function paintFrame(data) {
           try {
-            const blob = await (await fetch('data:image/jpeg;base64,' + data)).blob()
+            const binary = atob(data)
+            const bytes = new Uint8Array(binary.length)
+            for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index)
+            const blob = new Blob([bytes], { type: 'image/jpeg' })
             const bitmap = await createImageBitmap(blob)
             try {
               const canvas = canvasRef.current
@@ -900,9 +906,14 @@ window.__ModuleLoader__.load({
           try {
             const initialViewport = measure()
             const response = await post({ action, platform: platform.id, viewport: initialViewport })
+            if (response.state?.activation !== undefined) activation = response.state.activation
+            resolveActivation(activation)
             if (cancelled) return
             lastViewport = signature(initialViewport)
-            if (response.state) update(platform.id, response.state)
+            if (response.state) {
+              activation = response.state.activation
+              update(platform.id, response.state)
+            }
             connectEvents()
             observer = new ResizeObserver(() => {
               if (cancelled) return
@@ -921,6 +932,7 @@ window.__ModuleLoader__.load({
             })
             observer.observe(screen)
           } catch (error) {
+            resolveActivation(undefined)
             if (!cancelled) update(platform.id, { status: 'error', loading: false, error: { code: error.code || 'service-unavailable', detail: error.message } })
           }
         })()
@@ -949,8 +961,9 @@ window.__ModuleLoader__.load({
           // skip it if this channel was already re-entered.
           const pauseWhenIdle = async () => {
             if (input.busy || input.queue.length) await new Promise(resolve => input.waiters.push(resolve))
-            if (cancelled && inputRef.current.generation === inputGeneration) {
-              await requestApi('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pause', platform: platform.id }) }).catch(() => {})
+            await activationReady
+            if (cancelled && inputRef.current.generation === inputGeneration && activation !== undefined) {
+              await requestApi('/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pause', platform: platform.id, activation }) }).catch(() => {})
             }
           }
           void pauseWhenIdle()
@@ -1051,6 +1064,13 @@ window.__ModuleLoader__.load({
         if (!visible || event.isComposing || event.key === 'Process' || event.key === 'Dead' || event.key === 'Unidentified') return
         const modifier = event.metaKey || (event.ctrlKey && !event.altKey)
         const lower = typeof event.key === 'string' ? event.key.toLowerCase() : ''
+        // Releasing keyboard capture must also work while the error overlay is
+        // shown, so it precedes the error-state branch.
+        if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey && event.code === 'Tab') {
+          event.preventDefault(); event.stopPropagation()
+          try { sinkRef.current?.blur() } catch {}
+          return
+        }
         if (view.status === 'error') {
           // Leave plain Tab/Shift+Tab available for moving focus to Retry, but
           // keep outer-window shortcut protection and block hidden input/paste.
@@ -1059,11 +1079,6 @@ window.__ModuleLoader__.load({
           if (['F11', 'F12'].includes(event.key)) { event.preventDefault(); event.stopPropagation(); return }
           if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) return
           event.preventDefault(); event.stopPropagation(); return
-        }
-        if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey && event.code === 'Tab') {
-          event.preventDefault(); event.stopPropagation()
-          try { sinkRef.current?.blur() } catch {}
-          return
         }
         if (modifier && !event.altKey && lower === 'v' && !event.shiftKey) return // Paste arrives through the hidden text sink.
         // Do not let viewing shortcuts close or navigate the outer DSH window.
