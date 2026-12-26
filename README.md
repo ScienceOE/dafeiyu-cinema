@@ -6,7 +6,7 @@
 
 An open-source sidebar cinema plugin for DeepSeek Harness. Click **Dafeiyu Cinema** in the DSH sidebar, choose one of eight video or live-streaming channels, and sign in, search, and watch on each site's own page inside the DSH workspace.
 
-> Current version **1.5.2**, package name **`dafeiyu-cinema`**, MIT License. This is not an official DeepSeek plugin and is not affiliated with any of the video platforms.
+> Current version **1.6.0**, package name **`dafeiyu-cinema`**, MIT License. This is not an official DeepSeek plugin and is not affiliated with any of the video platforms.
 >
 > **Personal project:** developed and maintained solely by its author. External development, maintenance, pull requests, co-maintenance, and offers to take over maintenance are not accepted. GitHub Issues and Discussions are closed. You are welcome to fork it under the MIT License for your own use, but upstream will not merge outside changes.
 
@@ -31,20 +31,21 @@ The plugin only opens each site's own pages in a local browser. It does not prox
 
 ## Features
 
-- **Eight channels:** every channel has its own tab. Switching channels keeps a page in the background, while leaving a channel pauses its audio and video.
+- **Eight channels:** every channel has its own tab. Switching channels keeps a page in the background, while leaving a channel pauses playing audio/video elements and running WebAudio, and returning resumes only media that this plugin paused.
 - **Five languages:** the plugin UI and documentation are available in English, Simplified Chinese, Korean, Russian, and Spanish. The repository's default home page is English. The UI follows DSH's language selection; Korean is supplied by this plugin as an additional language pack.
 - **Edge first, Chrome fallback:** on Windows, the plugin prefers the installed Microsoft Edge and falls back to Google Chrome when Edge is not found. `DSH_DAFEIYU_BROWSER` overrides the choice. Edge and Chrome use separate profile directories so they cannot lock or stop each other's browser process.
 - **Adaptive streaming:** the target interval is about **40 ms** while the picture changes continuously or after recent input, returning to **75 ms** when the page is quiet. JPEG quality remains **95**. Each subscriber keeps at most one pending newer frame and respects backpressure.
 - **Retryable stream errors:** repeated failures while starting the screen stream show a localized error with **Try again** instead of only writing to a log. The total startup-retry budget is about 16 seconds.
-- **Input:** mouse, right-click, double/triple-click, wheel, keyboard, IME text, and paste are relayed to the cinema browser through an authenticated local route. `Ctrl+Shift+Tab` releases keyboard capture.
+- **Browser recovery:** if closing or creating a tab hits a closed or unresponsive browser-control channel, **Try again** shuts down that private browser, discards its tabs, and launches a fresh one.
+- **Input:** mouse, right-click, double/triple-click, wheel, keyboard, IME text, and paste are relayed to the cinema browser through an authenticated local route. `Ctrl+Shift+Tab` releases keyboard capture, including while an error overlay is shown. Paste is plain text only (up to 2,048 characters); it does not emit the site's native `paste` event or carry images or rich text.
 - **About six days of sign-in retention:** site cookies are saved in a private browser profile and an encrypted backup, and can be restored across Edge/Chrome switches. Details are below.
 
 ## Installation
 
 ### Requirements
 
-- The main build is developed and tested on Windows with DSH Desktop `0.4.0-alpha.1`; `engines.dsh` in `package.json` is pinned to `0.4.0-alpha.1`.
-- A separate `compat/dsh-0.3.0-rc.4` branch is provided for the official `@deepseek-ai/dsh@0.3.0-rc.4` release (the candidate version npm's `latest` tag pointed to at the time). Pick the Release matching your DSH version; do not install both builds together.
+- The main build is developed and tested on Windows with DSH Desktop `0.4.0-alpha.1`; `engines.dsh` in `package.json` is `^0.4.0-alpha.1`, allowing later compatible `0.4.x` patch/prerelease versions, not `0.5.0`.
+- A separate `compat/dsh-0.3.0-rc.4` branch is provided for the official `@deepseek-ai/dsh@0.3.0-rc.4` release (the candidate version npm's `latest` tag pointed to at the time); its `engines.dsh` is `^0.3.0-rc.4`. Pick the Release matching your DSH version; do not install both builds together.
 - Microsoft Edge or Google Chrome must be installed locally. There is no public CDN, runtime npm dependency, or install script. Other desktop platforms, including macOS and Linux, have not been individually verified in a real GUI.
 
 ### Install from GitHub source
@@ -59,15 +60,16 @@ In DSH's plugin manager, use the local-directory install option and select the r
 
 ### npm
 
-The package name is **`dafeiyu-cinema`**. Publication to npm is controlled by the author; **the npm package page lists the versions actually available there**. If 1.5.2 is not yet available on npm, install this GitHub Release or build from source with `npm pack`; the 1.5.2 GitHub Release contains the complete five-language documentation.
+The package name is **`dafeiyu-cinema`**. Publication to npm is controlled by the author; **the npm package page lists the versions actually available there**. If 1.6.0 is not yet available on npm, install this GitHub Release or build from source with `npm pack`; the 1.6.0 GitHub Release contains the complete five-language documentation.
 
-After upgrading or changing Host code, reload the plugin and confirm which browser is actually running. DSH may cache loaded CommonJS modules; this release uses a versioned Host filename (`host-1.5.0.cjs`).
+After upgrading or changing Host code, reload the plugin and confirm which browser is actually running. DSH may cache loaded CommonJS modules; this release uses a versioned Host filename (`host-1.6.0.cjs`).
 
 ## Sign-in retention: about six days minimum
 
 - **The backup covers site network cookies stored by the cinema browser, including both sign-in cookies and non-sign-in cookies such as analytics or preference cookies.** There is no filter by name or purpose. They share one encrypted backup with the expiry and restore rules below.
 - A newly seen or rotated cookie gets a **six-day minimum** from first save. Seeing the same value again does not extend it. When a site reissues a cookie with a new value or you sign in again, the minimum window starts over.
 - **A longer expiry set by the site is preserved.** A shorter local expiry is extended to the minimum. If the site invalidates the session server-side, clears cookies, or asks you to sign in again, its rules still apply.
+- **The running browser is refreshed, not only startup restores.** While a cookie is inside that six-day floor, each periodic snapshot checks its browser expiry. If it is shorter than the floor, the Host writes the floor back through Chromium's cookie API and skips already-extended cookies on later snapshots. A very short cookie that expires naturally between snapshots can be revived from the vault while the floor remains; an explicit deletion before its natural expiry is respected rather than endlessly undone.
 - A normal shutdown takes a final encrypted snapshot. During operation the Host checks every five seconds, but writes only when cookie state or expiry actually changes. On Windows, DPAPI runs in an asynchronous child process so it does not block the DSH Host event loop.
 - If an old backup cannot be read, decrypted, or restored, the Host keeps the original file, stops overwriting it, and marks the status as degraded rather than replacing it with an empty snapshot. On a normal start the vault is authoritative and may replace stale values in an older engine profile. After late recovery from a failed startup read, only missing cookies are restored, newer live values and longer same-value expiry are kept, and nothing is written until the restore into the browser succeeds.
 
@@ -91,28 +93,30 @@ Secure rendering needs a reasonably recent browser and Web APIs. The plugin has 
 - The renderer receives only frames, title, URL, loading/history state, and local notices. Cookie values are handled only between the Host, the browser, and the encryption library; they never enter React state, the UI, project documentation, or logs.
 - Keys, IME text, and pasted text you explicitly enter are relayed through the authenticated local route and Host memory to the cinema browser, but are not written to plugin logs, sessions, telemetry, or model context. The plugin does not automatically fill saved passwords.
 - Windows encrypts the backup with the current user's DPAPI; other platforms use a random local AES-256-GCM key. The backup is `$DSH_HOME/dafeiyu-cinema/cookie-vault.bin`, and the profile directory also contains the browser's own cookie database. These are local user-level protections, not a hardware key and not a defense against a malicious process running as the same system user.
-- Site popups and HTTP(S) addresses passed to `window.open` stay in the current channel. Empty popups and non-HTTP(S) addresses do not navigate the current channel away. Some flows that depend on external apps or downloads may not work.
-- The Host sets a standard desktop Chromium-compatible User-Agent without `Headless` or a fabricated `Edg/` token. This is a compatibility identifier, not a guarantee that sites will continue to accept it.
+- Ordinary left clicks on approved HTTP(S) links that request a new popup are folded into the current channel. This covers `target="_blank"` and other non-reserved named targets when the page has no matching `iframe`, `frame`, `embed`, or `object` name. The window-level bubble compatibility listener suppresses the native popup without stopping propagation or exposing its own cancellation to later site listeners, then defers the same-channel navigation to the next task so a later site `preventDefault()` can still cancel it. Clicks already prevented by the site, modified clicks, downloads, `_self`/`_parent`/`_top`, targets matching an existing named frame, and non-HTTP(S) addresses are left to the browser. HTTP(S) URLs passed to `window.open` navigate the current channel immediately (the function returns the current window); popup-based OAuth flows that poll a separate window handle or depend on extra window features may not work. Popups opened by other paths are not drawn in the panel.
+- The Host presents a consistent desktop Chrome identity: the User-Agent string, `userAgentMetadata` / `Sec-CH-UA` hints, `navigator.platform`, and the derived architecture, bitness, and version fields agree, without `Headless` or Edge-only brands. The running binary is still Edge when Edge is selected; this is a compatibility override, not a guarantee that sites will accept it or that every operating-system version detail is native.
 
 ## Files
 
 - `client.js`: browser-side React main panel, eight channels, five-language dictionaries, canvas, input proxy, toolbars, theme styles, whale artwork reference, and error views.
-- `host-1.5.0.cjs`: local Host browser service, Edge-first/Chrome-fallback selection, engine-isolated profile directories and PIDs, SSE and command routes, CookieVault, asynchronous DPAPI, adaptive 40/75 ms frame pacing, stream failure state, CDP input forwarding, and cleanup.
+- `host-1.6.0.cjs`: local Host browser service, Edge-first/Chrome-fallback selection, engine-isolated profile directories and verified PID reattachment, SSE and command routes, CookieVault with runtime expiry write-back, asynchronous DPAPI, adaptive 40/75 ms frame pacing, stream failure state, CDP input forwarding, coherent browser identity, precise media/WebAudio pause and resume, popup compatibility, restart recovery, and cleanup.
 - `index.js`: registers the Host `webServer` routes and lifecycle.
 - `README.md`, `README.zh.md`, `README.ko.md`, `README.ru.md`, `README.es.md`: documentation in five languages; this file is English.
-- `package.json`, `cordis.patch.yml`, `assets/deepseek-whale.png`, `icon.svg`, `locale/*.json` (five-language plugin-manager titles, descriptions, and detail entry points), `LICENSE`.
+- `docs/GUIDE*.md`: short quick-start guides in five languages, used as the plugin manager's default Overview document instead of the long verification notes.
+- `package.json`, `cordis.patch.yml`, `assets/deepseek-whale.png` (360×640 optimized portrait, about 228 KB), `icon.svg`, `locale/*.json` (five-language plugin-manager titles, descriptions, and detail entry points), `LICENSE`.
 
 ## Verification summary
 
 Development and verification use temporary profile directories, self-owned loopback test pages, and **synthetic cookies**, never real account cookies or credentials. The following is a hand-maintained summary, not a complete test suite shipped with the package.
 
 - **1.5.2 localization:** English, Simplified Chinese, Korean, Russian, and Spanish dictionaries have identical key sets. Language switching and localized plugin detail documents were verified in isolated DSH environments; English is the repository home page.
+- **1.6.0 cookie, media, and browser fixes:** in an isolated real Edge, a synthetic one-hour non-session cookie was extended to its six-day floor once, follow-up snapshots made no additional write, and a restart restored the later expiry from the DPAPI vault. Leaving a channel suspended running WebAudio and paused playing DOM and detached audio while leaving user-paused media alone; returning resumed only plugin-paused objects. A trusted `target="_blank"` click reached the site listener and navigated the panel channel. UA, `Sec-CH-UA` request headers, and `navigator.userAgentData` agreed on Chrome 159 without Edge brands. An injected CDP timeout on retry replaced the hung browser and produced a ready tab in about 3.3 seconds. Reattached-process tests confirmed graceful exit-state updates, verified command-line ownership, and no signal to a mismatched process. Follow-up checks covered a non-ASCII profile path, exact rather than prefix path ownership, late window-level cancellation, folding a missing named target, revoking ownership after a later explicit pause/suspend, and monotonically increasing activation across retry so a stale pause could not stop the replacement.
 - **1.5.0 channels:** eight channel definitions, five-language dictionaries, and the Host channel whitelist pass. A real isolated Edge loaded the original four sites (Bilibili, Douyin, Tencent Video, Kuaishou) to ready with valid `1280×760` JPEG frames. Under the development network, Twitch and YouTube timed out or reset, TikTok reset, and Netflix returned a “Not Available” regional page with no title or video; the new sites were therefore not marked as playback-verified.
 - **1.4.0 adaptive streaming:** on the same continuously animated page in real Edge, the fixed 75 ms cadence produced about 12.0 fps and the adaptive build about 20.3 fps. Frame-interval p50 improved from 83.7 ms to 49.9 ms, p95 from 89.2 ms to 53.4 ms. Continuous changes enter the 40 ms tier; after animation stops, no new frames are sent and the target returns to 75 ms; input immediately returns to about 0.9 seconds of the fast tier. A real client bundle in Edge verified double/triple-click, wheel, input queueing, NumpadEnter, AltGr, focus exit, and error retry.
 - **1.4.0 stream errors:** a model injecting five consecutive `Page.startScreencast` failures broadcasts `stream-failed`; the real client shows a localized error, closes the failed SSE, and retry establishes a new stream.
 - **1.3.1 data and reliability:** cookie minimum, same-value non-extension, reset on new value, expired-cookie omission, and short/long expiry rules pass. With simulated decryption failures or corrupt formats, the original backup is preserved byte-for-byte; recovery restores missing old cookies while keeping newer live values and longer expiry. DPAPI now runs asynchronously while the event loop continues processing timers. Real-Edge checks cover UTF-8 chunking, concurrent open, startup failure, adaptive resizing, and browser pauses.
 - **Historical release environments:** 1.3.0/1.4.0 validation saw Windows system Edge, persistent sign-in profiles, and existing Bilibili sign-in visible. Those real-account screenshots and runtime data are not included in the public repository. The 1.4.0 and 1.5.x main builds target DSH `0.4.0-alpha.1`; `0.3.0-rc.4` uses its separate compatibility branch and README.
-- **Known limits:** no wall-clock six-day wait was performed; long-duration stability and stress testing, audio listening tests (no audio is streamed; the background browser handles sound itself), different regional networks/accounts/DRM, and every site workflow have not been fully verified.
+- **Known limits:** no wall-clock six-day wait was performed; long-duration stability and stress testing, audio listening tests (no audio is streamed; the background browser handles sound itself), different regional networks/accounts/DRM, and every site workflow have not been fully verified. Clipboard paste is plain text only and does not create a native paste event. Popup-based OAuth flows that depend on a separate window handle or window features may not work. The Chrome identity mapping for macOS and Linux is covered only by unit checks, not real systems.
 
 ## Personal project and maintenance
 

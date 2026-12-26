@@ -1,6 +1,6 @@
 {
   "name": "dafeiyu-cinema",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "Dafeiyu Cinema: eight video and live-streaming sites in a DSH sidebar panel.",
   "type": "module",
   "license": "MIT",
@@ -17,7 +17,7 @@
   },
   "homepage": "https://github.com/ScienceOE/dafeiyu-cinema#readme",
   "engines": {
-    "dsh": "0.4.0-alpha.1"
+    "dsh": "^0.4.0-alpha.1"
   },
   "exports": {
     ".": "./index.js",
@@ -28,7 +28,7 @@
   },
   "files": [
     "index.js",
-    "host-1.5.0.cjs",
+    "host-1.6.0.cjs",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
@@ -39,6 +39,7 @@
     "README.ko.md",
     "README.ru.md",
     "README.es.md",
+    "docs/GUIDE*.md",
     "LICENSE"
   ],
   "dsh": {
