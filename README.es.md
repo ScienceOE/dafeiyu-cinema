@@ -1,0 +1,125 @@
+# Dafeiyu Cinema
+
+[English](README.md) | [简体中文](README.zh.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | **Español**
+
+**Tu agente está ocupado. Deja que el pez juegue un rato.**
+
+Un plugin de cine de código abierto para la barra lateral de DeepSeek Harness. Haz clic en **Dafeiyu Cinema** en la barra lateral de DSH, elige uno de los ocho canales de vídeo o de retransmisiones en directo e inicia sesión, busca y mira en la propia página de cada sitio dentro del espacio de trabajo de DSH.
+
+> Versión actual **1.5.2**, nombre del paquete **`dafeiyu-cinema`**, licencia MIT. No es un plugin oficial de DeepSeek y no está afiliado a ninguna de las plataformas de vídeo.
+>
+> **Proyecto personal:** desarrollado y mantenido únicamente por su autor. No se aceptan desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni ofertas de terceros para asumir el mantenimiento. GitHub Issues y Discussions están cerrados. Puedes hacer un fork bajo la licencia MIT para tu propio uso, pero el proyecto original no fusionará cambios externos.
+
+## Canales compatibles
+
+| Canal | Página principal | Notas |
+| --- | --- | --- |
+| Bilibili | https://www.bilibili.com/ | Animación, conocimiento y series |
+| Douyin | https://www.douyin.com/ | Vídeos cortos y retransmisiones en directo |
+| Tencent Video | https://v.qq.com/ | Series, programas de variedades y películas |
+| Kuaishou | https://www.kuaishou.com/ | Vídeos cortos y retransmisiones en directo |
+| Twitch | https://www.twitch.tv/ | Retransmisiones en directo de videojuegos a nivel mundial |
+| Netflix | https://www.netflix.com/ | Películas, series y documentales; disponibilidad sujeta a la región, la suscripción y el DRM |
+| YouTube | https://www.youtube.com/ | Vídeos de creadores, música y retransmisiones en directo |
+| TikTok | https://www.tiktok.com/ | Vídeos cortos y contenido de creadores |
+
+El plugin solo abre las páginas propias de cada sitio en un navegador local. No actúa como proxy, ni descarga ni piratea vídeo, y no elude DRM, muros de pago, restricciones regionales ni CAPTCHA. El inicio de sesión, las membresías, los derechos de autor, la calidad y los CAPTCHA dependen de cada sitio.
+
+> **Sobre los canales internacionales:** Twitch, Netflix, YouTube y TikTok pueden verse afectados por redes regionales, la región de la cuenta, la suscripción, el DRM, las restricciones de los sitios a los navegadores sin interfaz (headless) o los rediseños de los sitios. **Que se abra la página principal no garantiza que el vídeo se reproduzca.** Si una página no se carga, el plugin muestra un error y puedes volver a intentarlo más tarde.
+>
+> Durante las pruebas de 1.5.x en el entorno de red del autor, los cuatro sitios originales alcanzaron el estado listo con normalidad. En los cuatro sitios más recientes se agotó el tiempo de espera o se reinició la conexión o, en el caso de Netflix, apareció una página regional «Not Available». Por lo tanto, su reproducción real de vídeo **no quedó confirmada**. El plugin ofrece accesos a las páginas oficiales de los sitios; la disponibilidad depende de tu red y de las condiciones de tu cuenta.
+
+## Características
+
+- **Ocho canales:** cada canal tiene su propia pestaña. Al cambiar de canal, la página permanece en segundo plano; al abandonar un canal, se pausan su audio y su vídeo.
+- **Cinco idiomas:** la interfaz del plugin y la documentación están disponibles en inglés, chino simplificado, coreano, ruso y español. La página de inicio predeterminada del repositorio está en inglés. La interfaz sigue la selección de idioma de DSH; el coreano se suministra con este plugin como paquete de idiomas adicional.
+- **Edge primero, Chrome como alternativa:** en Windows, el plugin prefiere el Microsoft Edge instalado y recurre a Google Chrome cuando no encuentra Edge. `DSH_DAFEIYU_BROWSER` anula la elección. Edge y Chrome usan directorios de perfil distintos, de modo que no pueden bloquear ni detener el proceso de navegador del otro.
+- **Transmisión adaptativa:** el intervalo objetivo es de unos **40 ms** mientras la imagen cambia de forma continua o tras una entrada reciente, y vuelve a **75 ms** cuando la página está inactiva. La calidad JPEG se mantiene en **95**. Cada suscriptor conserva como máximo un fotograma más reciente pendiente y respeta la contrapresión (backpressure).
+- **Errores de transmisión reintentables:** los fallos repetidos al iniciar la transmisión de pantalla muestran un error localizado con **Reintentar** en lugar de limitarse a escribir en un registro. El presupuesto total de reintentos de inicio es de unos 16 segundos.
+- **Entrada:** el ratón, el clic derecho, el doble/triple clic, la rueda, el teclado, el texto del IME y el pegado se reenvían al navegador del cine mediante una ruta local autenticada. `Ctrl+Shift+Tab` libera la captura del teclado.
+- **Retención del inicio de sesión de unos seis días:** las cookies de los sitios se guardan en un perfil de navegador privado y en una copia de seguridad cifrada, y pueden restaurarse al alternar entre Edge y Chrome. Los detalles figuran a continuación.
+
+## Instalación
+
+### Requisitos
+
+- La compilación principal se desarrolla y prueba en Windows con DSH Desktop `0.4.0-alpha.1`; `engines.dsh` en `package.json` está fijado a `0.4.0-alpha.1`.
+- Se ofrece una rama independiente `compat/dsh-0.3.0-rc.4` para la versión oficial `@deepseek-ai/dsh@0.3.0-rc.4` (la versión candidata a la que apuntaba por entonces la etiqueta `latest` de npm). Elige el Release que coincida con tu versión de DSH; no instales ambas compilaciones a la vez.
+- Microsoft Edge o Google Chrome deben estar instalados localmente. No hay CDN pública, dependencia de npm en tiempo de ejecución ni script de instalación. Otras plataformas de escritorio, como macOS y Linux, no se han verificado individualmente en una GUI real.
+
+### Instalación desde el código fuente de GitHub
+
+```powershell
+git clone https://github.com/ScienceOE/dafeiyu-cinema.git
+cd dafeiyu-cinema
+npm pack
+```
+
+En el gestor de plugins de DSH, usa la opción de instalación desde un directorio local y selecciona la raíz del repositorio que contiene `package.json`; a continuación, activa **Dafeiyu Cinema**. También puedes instalar el archivo `.tgz` generado mediante el gestor de plugins. No edites manualmente el `package.json` ni el `cordis.patch.yml` del perfil.
+
+### npm
+
+El nombre del paquete es **`dafeiyu-cinema`**. La publicación en npm la controla el autor; **la página del paquete en npm enumera las versiones disponibles allí**. Si 1.5.2 aún no está disponible en npm, instala este GitHub Release o compila el paquete desde el código fuente con `npm pack`; el GitHub Release 1.5.2 incluye la documentación completa en cinco idiomas.
+
+Después de actualizar o modificar el código del Host, vuelve a cargar el plugin y confirma qué navegador se está ejecutando realmente. DSH puede almacenar en caché los módulos CommonJS ya cargados; esta versión usa un nombre de archivo del Host con número de versión (`host-1.5.0.cjs`).
+
+## Retención del inicio de sesión: unos seis días como mínimo
+
+- **La copia de seguridad incluye las cookies de red de los sitios que almacena el navegador del cine, tanto las cookies de inicio de sesión como las que no lo son, por ejemplo, las de analítica o preferencias.** No se filtra por nombre ni por finalidad. Todas comparten una única copia de seguridad cifrada con las reglas de caducidad y restauración que se describen a continuación.
+- Una cookie nueva o rotada obtiene un **mínimo de seis días** a partir de su primer guardado. Ver de nuevo el mismo valor no lo amplía. Cuando un sitio reemite una cookie con un valor nuevo o vuelves a iniciar sesión, el plazo mínimo se reinicia.
+- **Se conserva una caducidad más larga fijada por el sitio.** Una caducidad local más corta se amplía hasta el mínimo. Si el sitio invalida la sesión en el servidor, borra las cookies o te pide que vuelvas a iniciar sesión, siguen aplicándose sus reglas.
+- Un apagado normal realiza una instantánea cifrada final. Durante el funcionamiento, el Host comprueba cada cinco segundos, pero solo escribe cuando cambian realmente el estado o la caducidad de las cookies. En Windows, DPAPI se ejecuta en un proceso hijo asíncrono para no bloquear el bucle de eventos del Host de DSH.
+- Si una copia de seguridad antigua no se puede leer, descifrar ni restaurar, el Host conserva el archivo original, deja de sobrescribirlo y marca el estado como degradado en lugar de reemplazarlo por una instantánea vacía. En un arranque normal, la bóveda es la fuente autoritativa y puede reemplazar valores obsoletos de un perfil de motor más antiguo. Tras una recuperación tardía de una lectura fallida durante el inicio, solo se restauran las cookies que faltan, se conservan los valores activos más recientes y la caducidad más larga del mismo valor, y no se escribe nada hasta que la restauración en el navegador se completa con éxito.
+
+Se trata de un mínimo para las cookies, no de una garantía de que todos los sitios mantengan la sesión iniciada en cualquier región, política de control de riesgos o condición de la cuenta. Web Storage, Service Workers e IndexedDB no se copian entre motores.
+
+## Por qué la transmisión de pantalla
+
+La primera versión utilizaba directamente el `<webview>` restringido oficial de DSH Desktop, pero su contenido invitado era una partición temporal en el mismo proceso y perdía las sesiones iniciadas al salir de DSH. Para que un navegador separado conserve las sesiones iniciadas, el plugin renderiza cada sitio en un proceso local de Edge o Chrome y envía la imagen al panel:
+
+1. Chromium exporta JPEG mediante `Page.startScreencast` con calidad 95. El Host conserva el fotograma más reciente y regula su cadencia; después lo envía por SSE a través de la ruta autenticada `webServer` de DSH, `/dafeiyu-cinema/api/events`, al cliente de DSH con la sesión iniciada.
+2. El cliente decodifica por completo cada mapa de bits antes de dibujarlo en un canvas, de modo que los fotogramas antiguos y nuevos nunca se mezclan. Cada suscriptor conserva como máximo un fotograma más reciente pendiente, y un cliente lento no puede hacer que el Host acumule una cantidad ilimitada de datos JPEG en cola.
+3. El ratón, la rueda, el teclado, el texto del IME y el pegado regresan por la ruta autenticada al Host, que los convierte en eventos Input de Chromium DevTools. La cola de entrada está acotada y agrupa los movimientos consecutivos del ratón. Al abandonar un canal, se descarta la entrada obsoleta y se conservan los eventos de liberación.
+4. El audio no viaja en los fotogramas JPEG; el navegador en segundo plano lo gestiona directamente. La nitidez del texto y la fluidez del movimiento siguen por debajo de las de un navegador nativo; esto no es WebRTC ni streaming de vídeo por hardware.
+
+El renderizado seguro requiere un navegador y unas API web razonablemente recientes. El plugin no tiene ningún paso de compilación propio de la página; su cliente usa directamente `createElement` nativo de React. Los resultados principales de las pruebas de regresión figuran a continuación.
+
+## Privacidad y seguridad
+
+- El plugin no envía telemetría, no inyecta contenido de los sitios en el modelo y no añade herramientas para el modelo, prompts ni eventos de Session.
+- Las rutas HTTP del Host usan `auth: 'required'`; solo puede acceder a ellas un cliente local de DSH autenticado. El puerto de control de DevTools lo asigna el navegador en loopback, y su dirección de control no se comunica a las páginas visitadas ni al frontend de DSH.
+- El renderizador solo recibe fotogramas, título, URL, estado de carga/historial y avisos locales. Los valores de las cookies solo se tratan entre el Host, el navegador y la biblioteca de cifrado; nunca entran en el estado de React, la interfaz, la documentación del proyecto ni los registros.
+- Las pulsaciones de teclas, el texto del IME y el texto pegado que introduces explícitamente se transmiten mediante la ruta local autenticada y la memoria del Host hasta el navegador del cine, pero no se escriben en los registros del plugin, las sesiones, la telemetría ni el contexto del modelo. El plugin no rellena automáticamente las contraseñas guardadas.
+- Windows cifra la copia de seguridad con la DPAPI del usuario actual; las demás plataformas usan una clave local aleatoria AES-256-GCM. La copia de seguridad es `$DSH_HOME/dafeiyu-cinema/cookie-vault.bin`, y el directorio del perfil también contiene la base de datos de cookies propia del navegador. Son protecciones locales a nivel de usuario, no una clave de hardware ni una defensa frente a un proceso malicioso que se ejecute como el mismo usuario del sistema.
+- Las ventanas emergentes de los sitios y las direcciones HTTP(S) pasadas a `window.open` permanecen en el canal actual. Las ventanas emergentes vacías y las direcciones que no son HTTP(S) no hacen que el canal actual navegue a otra página. Algunos flujos que dependen de aplicaciones externas o descargas pueden no funcionar.
+- El Host establece un User-Agent estándar de escritorio compatible con Chromium, sin `Headless` ni un token `Edg/` fabricado. Se trata de un identificador de compatibilidad, no de una garantía de que los sitios vayan a seguir aceptándolo.
+
+## Archivos
+
+- `client.js`: panel principal de React del lado del navegador, ocho canales, diccionarios en cinco idiomas, canvas, proxy de entrada, barras de herramientas, estilos de tema, referencia a la ilustración de la ballena y vistas de error.
+- `host-1.5.0.cjs`: servicio de navegador local del Host, selección de Edge como primera opción y Chrome como alternativa, directorios de perfil y PID aislados por motor, rutas SSE y de comandos, CookieVault, DPAPI asíncrona, cadencia adaptativa de fotogramas de 40/75 ms, estado de fallo de la transmisión, reenvío de entrada por CDP y limpieza.
+- `index.js`: registra las rutas `webServer` del Host y el ciclo de vida.
+- `README.md`, `README.zh.md`, `README.ko.md`, `README.ru.md`, `README.es.md`: documentación en cinco idiomas; este archivo está en español.
+- `package.json`, `cordis.patch.yml`, `assets/deepseek-whale.png`, `icon.svg`, `locale/*.json` (títulos, descripciones y puntos de entrada de detalle del gestor de plugins en cinco idiomas), `LICENSE`.
+
+## Resumen de verificación
+
+El desarrollo y la verificación utilizan directorios de perfil temporales, páginas de prueba de bucle local propias y **cookies sintéticas**, nunca cookies ni credenciales de cuentas reales. Lo siguiente es un resumen mantenido manualmente, no una suite de pruebas completa incluida con el paquete.
+
+- **Localización de 1.5.2:** los diccionarios en inglés, chino simplificado, coreano, ruso y español tienen conjuntos de claves idénticos. El cambio de idioma y los documentos de detalle del plugin localizados se verificaron en entornos de DSH aislados; el inglés es la página de inicio del repositorio.
+- **Canales de 1.5.0:** las ocho definiciones de canal, los diccionarios en cinco idiomas y la lista blanca de canales del Host pasan las pruebas. Un Edge aislado real cargó los cuatro sitios originales (Bilibili, Douyin, Tencent Video, Kuaishou) hasta el estado listo con fotogramas JPEG válidos de `1280×760`. En la red de desarrollo, Twitch y YouTube agotaron el tiempo de espera o restablecieron la conexión, TikTok restableció la conexión y Netflix devolvió una página regional «Not Available» sin título ni vídeo, por lo que los nuevos sitios no se marcaron como verificados para la reproducción.
+- **Transmisión adaptativa de 1.4.0:** en la misma página con animación continua en un Edge real, la cadencia fija de 75 ms produjo unos 12,0 fps y la compilación adaptativa unos 20,3 fps. El p50 del intervalo entre fotogramas mejoró de 83,7 ms a 49,9 ms, y el p95, de 89,2 ms a 53,4 ms. Los cambios continuos entran en el nivel de 40 ms; cuando se detiene la animación, no se envían nuevos fotogramas y el objetivo vuelve a 75 ms; una entrada devuelve de inmediato la modalidad rápida durante unos 0,9 segundos. Un paquete de cliente real en Edge verificó el doble/triple clic, la rueda, el encolado de la entrada, NumpadEnter, AltGr, la salida del foco y el reintento de errores.
+- **Errores de transmisión de 1.4.0:** un modelo que inyecta cinco fallos consecutivos de `Page.startScreencast` emite `stream-failed`; el cliente real muestra un error localizado, cierra el SSE fallido y el reintento establece una nueva transmisión.
+- **Datos y fiabilidad de 1.3.1:** pasan las reglas de mínimo de cookies, de no ampliación del mismo valor, de reinicio al recibir un valor nuevo, de omisión de cookies caducadas y de caducidad corta/larga. Con fallos de descifrado simulados o formatos corruptos, la copia de seguridad original se conserva byte a byte; la recuperación restaura las cookies antiguas que faltan y conserva los valores activos más recientes y la caducidad más larga. DPAPI se ejecuta ahora de forma asíncrona mientras el bucle de eventos sigue procesando temporizadores. Las comprobaciones con Edge real cubren la fragmentación de UTF-8, la apertura concurrente, el fallo de inicio, el cambio de tamaño adaptativo y las pausas del navegador.
+- **Entornos de versiones históricas:** las validaciones de 1.3.0/1.4.0 se realizaron con el Edge del sistema de Windows, perfiles de inicio de sesión persistentes y una sesión de Bilibili ya existente a la vista. Esas capturas de pantalla y esos datos de ejecución de cuentas reales no se incluyen en el repositorio público. Las compilaciones principales de 1.4.0 y 1.5.x están destinadas a DSH `0.4.0-alpha.1`; `0.3.0-rc.4` usa su rama de compatibilidad independiente y su propio README.
+- **Límites conocidos:** no se realizó una espera de seis días en tiempo real; la estabilidad y las pruebas de estrés de larga duración, las pruebas de escucha de audio (no se transmite audio; el navegador en segundo plano gestiona el sonido por sí mismo), las distintas redes regionales, cuentas y DRM, y todos los flujos de cada sitio no se han verificado por completo.
+
+## Proyecto personal y mantenimiento
+
+Este es el proyecto personal de afición del autor. **No acepta desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni ofertas de terceros para asumir el mantenimiento, y no atiende solicitudes de funciones.** Las secciones de GitHub Issues, Discussions, Projects y Wiki están deshabilitadas. El código tiene licencia MIT, por lo que puedes hacer un fork para tu propio uso, pero el proyecto original no fusionará cambios externos.
+
+Para el mantenimiento local, el autor utiliza un `DSH_HOME` temporal y directorios de perfil de navegador independientes; nunca utiliza cuentas reales ni cookies de producción para las pruebas automatizadas. Las cuentas personales, avatares, apodos, recomendaciones, nombres de usuario y rutas locales, identificadores de sesión, tokens y otra información privada se eliminan de los registros, capturas de pantalla, grabaciones y datos de prueba antes de cualquier commit.
+
+## Licencia
+
+El código está licenciado bajo la [Licencia MIT](./LICENSE). Los nombres de los sitios, las marcas, el contenido de vídeo y los servicios pertenecen a sus respectivos propietarios. Este proyecto no tiene ninguna afiliación oficial con DeepSeek, Bilibili, Douyin, Tencent Video, Kuaishou, Twitch, Netflix, YouTube ni TikTok.
