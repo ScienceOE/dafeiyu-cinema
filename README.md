@@ -1,50 +1,55 @@
-# 大肥鱼影院
+# Dafeiyu Cinema
 
-**Agent 在忙，鱼先游一会儿。**
+**English** | [简体中文](README.zh.md) | [한국어](README.ko.md) | [Русский](README.ru.md) | [Español](README.es.md)
 
-一个开源的 DeepSeek Harness 侧栏观影插件。点 DSH 左侧栏的「大肥鱼影院」，从八个视频／直播站点里挑一个频道，就能在 DSH 主工作区里登录、搜索和看视频。
+**Your agent is busy. Let the fish play for a while.**
 
-> 当前为 **DSH `0.3.0-rc.4` 兼容构建**，包版本 **`1.5.0-dsh0.3.0-rc.4`**，包名 **`dafeiyu-cinema`**，MIT 许可。不是 DeepSeek 官方插件，与各视频平台也没有官方关联。
+An open-source sidebar cinema plugin for DeepSeek Harness. Click **Dafeiyu Cinema** in the DSH sidebar, choose one of eight video or live-streaming channels, and sign in, search, and watch on each site's own page inside the DSH workspace.
 
-> **适用版本：仅 `0.3.0-rc.4`。** 功能与主分支的 1.5.0 对应，运行代码相同，只调整了包版本、`engines.dsh` 并补充本说明。已经安装或准备使用 DSH `0.4.0-alpha.1` 时请用主版本 1.5.0；两个版本使用不同版本范围和安装包，不要混装。
-
-## 支持频道
-
-| 频道 | 首页 | 说明 |
-| --- | --- | --- |
-| 哔哩哔哩 | https://www.bilibili.com/ | 动画、知识、番剧 |
-| 抖音 | https://www.douyin.com/ | 短视频与直播 |
-| 腾讯视频 | https://v.qq.com/ | 剧集、综艺、电影 |
-| 快手 | https://www.kuaishou.com/ | 短视频与直播 |
-| Twitch | https://www.twitch.tv/ | 海外游戏直播 |
-| Netflix（奈飞） | https://www.netflix.com/ | 影视剧集与纪录片，受地区、订阅和 DRM 限制 |
-| YouTube | https://www.youtube.com/ | 创作者视频、音乐与直播 |
-| TikTok | https://www.tiktok.com/ | 短视频与创作者内容 |
-
-插件只在本机浏览器里打开各站点自己的网页，不代理、不下载、不破解视频，也不绕过 DRM、付费墙、地区限制或验证码。登录、会员、版权、清晰度和验证码均由站点决定。
-
-> **海外站点说明**：Twitch、Netflix、YouTube、TikTok 可能受所在地区网络、账号所在区、订阅、DRM、站点对无界面浏览器的限制或页面改版影响。**能打开首页不代表一定能播放视频**；页面加载失败时会显示错误，可以稍后重试。
+> Current build: **DSH `0.3.0-rc.4` compatibility**, package version **`1.5.2-dsh0.3.0-rc.4`**, package name **`dafeiyu-cinema`**, MIT License. This is not an official DeepSeek plugin and is not affiliated with any of the video platforms.
 >
-> 1.5.0 开发环境实测时，原四个站点正常到达 ready；这四个新站点分别遇到连接超时、重置或区域返回 “Not Available”，因此本次**没有确认它们的实际视频播放**。插件提供的是对应官方网页入口；是否可用取决于你的网络和账号条件。
+> **Applicable DSH: `0.3.0-rc.4` only.** Features and runtime code match main 1.5.2; this branch only changes the package version, `engines.dsh`, and branch-specific documentation. For DSH `0.4.0-alpha.1`, use main 1.5.2. The builds have different version ranges and packages; do not install both.
+>
+> **Personal project:** developed and maintained solely by its author. External development, maintenance, pull requests, co-maintenance, and offers to take over maintenance are not accepted. GitHub Issues and Discussions are closed. You are welcome to fork it under the MIT License for your own use, but upstream will not merge outside changes.
 
-## 功能
+## Supported channels
 
-- **八个频道**：每个频道是独立页面标签，切换时留在后台，离开时暂停音视频。
-- **Edge 优先，Chrome 回退**：Windows 优先使用系统 Microsoft Edge，找不到时用 Google Chrome；`DSH_DAFEIYU_BROWSER` 可显式覆盖。Edge 与 Chrome 使用不同资料目录，避免互相锁住或误停。
-- **自适应串流**：连续画面变化或最近有输入时目标间隔约 **40 ms**，页面安静后自动回到 **75 ms**；JPEG 质量保持 **95**。每个订阅者最多保留一个待发新帧，并尊重背压。
-- **串流失败可重试**：画面串流连续启动失败会显示本地化错误和「再试一次」，不会只有日志。启动重试总预算约 16 秒。
-- **输入**：鼠标、右键、双击／三击、滚轮、键盘、中文输入法和粘贴都经已鉴权本机链路转发到影院浏览器。`Ctrl+Shift+Tab` 退出舞台键盘捕获。
-- **登录保底约 6 天**：站点 Cookie 由私有浏览器资料与加密备份保存；切换 Edge／Chrome 后仍可恢复。操作详情见下。
+| Channel | Home page | Notes |
+| --- | --- | --- |
+| Bilibili | https://www.bilibili.com/ | Animation, knowledge, and series |
+| Douyin | https://www.douyin.com/ | Short videos and live streams |
+| Tencent Video | https://v.qq.com/ | Series, variety shows, and films |
+| Kuaishou | https://www.kuaishou.com/ | Short videos and live streams |
+| Twitch | https://www.twitch.tv/ | Global gaming live streams |
+| Netflix | https://www.netflix.com/ | Films, series, and documentaries; subject to region, subscription, and DRM |
+| YouTube | https://www.youtube.com/ | Creator videos, music, and live streams |
+| TikTok | https://www.tiktok.com/ | Short videos and creator content |
 
-## 安装
+The plugin only opens each site's own pages in a local browser. It does not proxy, download, or crack video, and it does not bypass DRM, paywalls, regional restrictions, or CAPTCHAs. Sign-in, memberships, copyright, quality, and CAPTCHAs are determined by each site.
 
-### 运行环境
+> **About the international channels:** Twitch, Netflix, YouTube, and TikTok may be affected by regional networks, account region, subscription, DRM, site restrictions on headless browsers, or site redesigns. **Opening a home page does not guarantee that video will play.** If a page fails to load, the plugin shows an error and you can retry later.
+>
+> During 1.5.x testing in the author's network environment, the original four sites reached ready normally. The four newer sites encountered connection timeouts or resets, or, for Netflix, a regional "Not Available" page. Their actual video playback was therefore **not confirmed**. The plugin provides entries to the sites' official pages; availability depends on your network and account conditions.
 
-- 本兼容构建在 Windows 的官方 `@deepseek-ai/dsh@0.3.0-rc.4`（当时 npm `latest` 指向的候选版本）隔离实例中实际安装并测试；`package.json` 的 `engines.dsh` 固定为 `0.3.0-rc.4`。
-- 主分支 1.5.0 适用于 DSH Desktop `0.4.0-alpha.1`（`engines.dsh` 固定为该版本），与本兼容分支分开提供。请按自己的 DSH 版本选择对应 Release。
-- 需要本机安装 Microsoft Edge 或 Google Chrome；没有公共 CDN、运行时 npm 依赖或安装脚本。macOS／Linux 没有逐一实机验证。
+## Features
 
-### 从 GitHub 源码安装
+- **Eight channels:** every channel has its own tab. Switching channels keeps a page in the background, while leaving a channel pauses its audio and video.
+- **Five languages:** the plugin UI and documentation are available in English, Simplified Chinese, Korean, Russian, and Spanish. The repository's default home page is English. The UI follows DSH's language selection; Korean is supplied by this plugin as an additional language pack.
+- **Edge first, Chrome fallback:** on Windows, the plugin prefers the installed Microsoft Edge and falls back to Google Chrome when Edge is not found. `DSH_DAFEIYU_BROWSER` overrides the choice. Edge and Chrome use separate profile directories so they cannot lock or stop each other's browser process.
+- **Adaptive streaming:** the target interval is about **40 ms** while the picture changes continuously or after recent input, returning to **75 ms** when the page is quiet. JPEG quality remains **95**. Each subscriber keeps at most one pending newer frame and respects backpressure.
+- **Retryable stream errors:** repeated failures while starting the screen stream show a localized error with **Try again** instead of only writing to a log. The total startup-retry budget is about 16 seconds.
+- **Input:** mouse, right-click, double/triple-click, wheel, keyboard, IME text, and paste are relayed to the cinema browser through an authenticated local route. `Ctrl+Shift+Tab` releases keyboard capture.
+- **About six days of sign-in retention:** site cookies are saved in a private browser profile and an encrypted backup, and can be restored across Edge/Chrome switches. Details are below.
+
+## Installation
+
+### Requirements
+
+- The main build is developed and tested on Windows with DSH Desktop `0.4.0-alpha.1`; `engines.dsh` in `package.json` is pinned to `0.4.0-alpha.1`.
+- A separate `compat/dsh-0.3.0-rc.4` branch is provided for the official `@deepseek-ai/dsh@0.3.0-rc.4` release (the candidate version npm's `latest` tag pointed to at the time). Pick the Release matching your DSH version; do not install both builds together.
+- Microsoft Edge or Google Chrome must be installed locally. There is no public CDN, runtime npm dependency, or install script. Other desktop platforms, including macOS and Linux, have not been individually verified in a real GUI.
+
+### Install from GitHub source
 
 ```powershell
 git clone https://github.com/ScienceOE/dafeiyu-cinema.git
@@ -52,68 +57,72 @@ cd dafeiyu-cinema
 npm pack
 ```
 
-在 DSH 的插件管理界面使用本地目录安装功能，选择包含 `package.json` 的仓库根目录，然后启用「大肥鱼影院」。也可以安装生成的 `.tgz`。不要手动编辑 profile 的 `package.json` 或 `cordis.patch.yml`。
+In DSH's plugin manager, use the local-directory install option and select the repository root containing `package.json`, then enable **Dafeiyu Cinema**. You can also install the generated `.tgz` through the plugin manager. Do not hand-edit the profile's `package.json` or `cordis.patch.yml`.
 
 ### npm
 
-包名已整理为 **`dafeiyu-cinema`**，本兼容分支的包版本为 `1.5.0-dsh0.3.0-rc.4`，可从源码运行 `npm pack`。npm 发布由维护者在登录 npm 账号后执行；**实际发布状态以 npm 页面为准**，在发布前请使用 GitHub 源码或 Release 安装包。
+The package name is **`dafeiyu-cinema`**. Publication to npm is controlled by the author; **the npm package page lists the versions actually available there**. This compatibility build uses package version **`1.5.2-dsh0.3.0-rc.4`** and is distributed through its matching GitHub Release; you can also build it from source with `npm pack`.
 
-升级或切换 Host 代码后，应重新加载插件并核对实际运行的浏览器。DSH 可能缓存已加载的 CommonJS 模块；本版使用版本化文件名的 Host（`host-1.5.0.cjs`）。
+After upgrading or changing Host code, reload the plugin and confirm which browser is actually running. DSH may cache loaded CommonJS modules; this release uses a versioned Host filename (`host-1.5.0.cjs`).
 
-## 登录保留：保底约 6 天
+## Sign-in retention: about six days minimum
 
-- **备份范围是影院浏览器里的站点网络 Cookie，包括登录 Cookie 和统计、偏好等非登录 Cookie**，没有按名称或用途筛选。它们在同一份加密备份中维护到期与恢复规则。
-- 新出现或轮换的 Cookie 从首次保存起获得 **6 天**保底期限。反复看到同一个值不会延长；网站重新签发 Cookie（值变化）或重新登录才重新计期。
-- **网站自己设置的更长有效期会保留**；短于保底期限的本地到期会延长到保底。站点让会话在服务端失效、清除 Cookie 或主动要求重登时仍按站点规则。
-- 正常停用时做最终快照；运行期间每 5 秒观察一次，但只有 Cookie 状态或期限变化时才重写加密备份。Windows 上 DPAPI 在异步子进程中执行，不阻塞 DSH Host 事件循环。
-- 如果旧备份无法读取、解密或恢复，Host 保留原文件、停止覆盖并把状态标为降级，不会用空快照替换。正常启动时以备份为准，可覆盖旧引擎资料里的陈旧值；若是启动读取失败后的晚恢复，则只补缺失 Cookie，保留浏览器中较新的同名值和较长有效期，回灌成功前不写盘。
+- **The backup covers site network cookies stored by the cinema browser, including both sign-in cookies and non-sign-in cookies such as analytics or preference cookies.** There is no filter by name or purpose. They share one encrypted backup with the expiry and restore rules below.
+- A newly seen or rotated cookie gets a **six-day minimum** from first save. Seeing the same value again does not extend it. When a site reissues a cookie with a new value or you sign in again, the minimum window starts over.
+- **A longer expiry set by the site is preserved.** A shorter local expiry is extended to the minimum. If the site invalidates the session server-side, clears cookies, or asks you to sign in again, its rules still apply.
+- A normal shutdown takes a final encrypted snapshot. During operation the Host checks every five seconds, but writes only when cookie state or expiry actually changes. On Windows, DPAPI runs in an asynchronous child process so it does not block the DSH Host event loop.
+- If an old backup cannot be read, decrypted, or restored, the Host keeps the original file, stops overwriting it, and marks the status as degraded rather than replacing it with an empty snapshot. On a normal start the vault is authoritative and may replace stale values in an older engine profile. After late recovery from a failed startup read, only missing cookies are restored, newer live values and longer same-value expiry are kept, and nothing is written until the restore into the browser succeeds.
 
-这是 Cookie 保底，不保证每个站点在任意地区、风控或账号条件下都保持登录。Web Storage、Service Worker 和 IndexedDB 不会跨引擎复制。
+This is a cookie minimum, not a guarantee that every site stays signed in under every region, risk-control policy, or account condition. Web Storage, Service Workers, and IndexedDB are not copied between engines.
 
-## 为什么是画面串流
+## Why screen streaming
 
-第一版曾使用 DSH Desktop 的官方受限 `<webview>` 直接渲染，但其访客是进程内临时分区，退出 DSH 后登录丢失。为了让独立浏览器保留登录，本插件由本机 Edge／Chrome 承载网页，再传到面板：
+The first version used DSH Desktop's official restricted `<webview>` directly, but its guest was an in-process temporary partition and lost sign-ins when DSH exited. To let a separate browser keep sign-ins, the plugin renders each site in a local Edge or Chrome process and sends the picture to the panel:
 
-1. Chromium 以 `Page.startScreencast` 输出 JPEG（质量 95）。Host 取最新画面并节流，通过 DSH `webServer` 的鉴权路由 `/dafeiyu-cinema/api/events` 以 SSE 发给已登录的 DSH 客户端。
-2. 客户端把位图完整解码后画到 Canvas，旧帧不会和新帧混在页面上。每个订阅者最多保留一个待发新帧，慢客户端不会让 Host 无限堆积 JPEG。
-3. 鼠标、滚轮、键盘、输入法文本和粘贴经已鉴权路由发回 Host，再转成 Chromium DevTools Input 事件。输入队列有界、会合并连续鼠标移动；离开频道时丢弃过期输入并保留释放事件。
-4. 声音不包含在 JPEG 帧里，由后台浏览器自己处理。文字锐度、动态流畅度仍不及原生浏览器；当前不是 WebRTC／硬件视频串流。
+1. Chromium exports JPEG through `Page.startScreencast` at quality 95. The Host keeps the newest frame and paces it, then sends it over SSE through the authenticated DSH `webServer` route `/dafeiyu-cinema/api/events` to the signed-in DSH client.
+2. The client fully decodes each bitmap before drawing it to a canvas, so old and new frames are never mixed together. Each subscriber keeps at most one pending newer frame, and a slow client cannot make the Host queue unlimited JPEG data.
+3. Mouse, wheel, keyboard, IME text, and paste return over the authenticated route to the Host, which converts them into Chromium DevTools Input events. The input queue is bounded and coalesces consecutive mouse moves. Leaving a channel drops stale input and retains release events.
+4. Audio is not carried in the JPEG frames; the background browser handles it directly. Text sharpness and motion smoothness remain below a native browser; this is not WebRTC or hardware video streaming.
 
-安全渲染需要较新的浏览器和 Web API。插件没有自定义页面构建步骤，客户端直接使用原生 React `createElement`。核心回归结果见下文。
+Secure rendering needs a reasonably recent browser and Web APIs. The plugin has no custom page build step; its client uses native React `createElement` directly. Core regression results follow below.
 
-## 隐私与安全
+## Privacy and security
 
-- 插件不发送遥测、不向模型注入站点内容，也不新增模型工具、提示词或 Session 事件。
-- Host 的 HTTP 路由使用 `auth: 'required'`，只有本机已鉴权的 DSH 客户端可访问。DevTools 控制端口由浏览器分配在回环地址，控制地址不交给网页或 DSH 前端。
-- 渲染进程只收到画面、标题、URL、加载／历史状态及本地提示。Cookie 值只在 Host 与浏览器、加密库之间处理，不进入 React 状态、界面、项目文档或日志。
-- 你主动输入的按键、输入法文本和粘贴内容会经已鉴权链路和 Host 内存转发给影院浏览器，但不写入插件日志、会话、遥测或模型上下文，也不会自动填入已保存密码。
-- Windows 用当前用户的 DPAPI 加密备份；其他平台用本地随机 AES-256-GCM 密钥。备份位于 `$DSH_HOME/dafeiyu-cinema/cookie-vault.bin`，资料目录还包含浏览器自己的 Cookie 数据库。它们是本地用户级保护，不等同硬件密钥或能抵御同一系统用户下的恶意进程。
-- 站点弹窗、`window.open` 的 HTTP(S) 地址留在当前频道打开；空弹窗或非 HTTP(S) 地址不会把当前频道导航走。个别依赖外部应用或下载的站点流程可能不可用。
-- Host 按 Chromium 兼容版本设置标准桌面 User-Agent，不带 `Headless` 或夸大的 `Edg/` 标识；这是站点兼容标识，不保证站点长期接受。
+- The plugin sends no telemetry, injects no site content into the model, and adds no model tools, prompts, or Session events.
+- Host HTTP routes use `auth: 'required'`; only an authenticated local DSH client can reach them. The DevTools control port is assigned by the browser on loopback, and its control address is not given to visited pages or to the DSH frontend.
+- The renderer receives only frames, title, URL, loading/history state, and local notices. Cookie values are handled only between the Host, the browser, and the encryption library; they never enter React state, the UI, project documentation, or logs.
+- Keys, IME text, and pasted text you explicitly enter are relayed through the authenticated local route and Host memory to the cinema browser, but are not written to plugin logs, sessions, telemetry, or model context. The plugin does not automatically fill saved passwords.
+- Windows encrypts the backup with the current user's DPAPI; other platforms use a random local AES-256-GCM key. The backup is `$DSH_HOME/dafeiyu-cinema/cookie-vault.bin`, and the profile directory also contains the browser's own cookie database. These are local user-level protections, not a hardware key and not a defense against a malicious process running as the same system user.
+- Site popups and HTTP(S) addresses passed to `window.open` stay in the current channel. Empty popups and non-HTTP(S) addresses do not navigate the current channel away. Some flows that depend on external apps or downloads may not work.
+- The Host sets a standard desktop Chromium-compatible User-Agent without `Headless` or a fabricated `Edg/` token. This is a compatibility identifier, not a guarantee that sites will continue to accept it.
 
-## 文件
+## Files
 
-- `client.js`：浏览器端 React 主面板、八个频道、Canvas、输入代理、工具栏、中英文字典、主题样式、鲸鱼图引用与错误提示。
-- `host-1.5.0.cjs`：本机 Host 浏览器服务、Edge 优先／Chrome 回退、引擎隔离的资料目录与 PID、SSE 与命令路由、CookieVault、异步 DPAPI、自适应 40／75 ms 帧节流、串流失败状态、CDP 输入转发与清理。
-- `index.js`：注册 Host `webServer` 路由与生命周期。
-- `package.json`、`cordis.patch.yml`、`assets/deepseek-whale.png`、`icon.svg`、`locale/*.json`、`LICENSE`。
+- `client.js`: browser-side React main panel, eight channels, five-language dictionaries, canvas, input proxy, toolbars, theme styles, whale artwork reference, and error views.
+- `host-1.5.0.cjs`: local Host browser service, Edge-first/Chrome-fallback selection, engine-isolated profile directories and PIDs, SSE and command routes, CookieVault, asynchronous DPAPI, adaptive 40/75 ms frame pacing, stream failure state, CDP input forwarding, and cleanup.
+- `index.js`: registers the Host `webServer` routes and lifecycle.
+- `README.md`, `README.zh.md`, `README.ko.md`, `README.ru.md`, `README.es.md`: documentation in five languages; this file is English.
+- `package.json`, `cordis.patch.yml`, `assets/deepseek-whale.png`, `icon.svg`, `locale/*.json` (five-language plugin-manager titles, descriptions, and detail entry points), `LICENSE`.
 
-## 验证摘要
+## Verification summary
 
-开发与验证使用临时资料目录、自有回环测试页和**合成 Cookie**，不使用真实账号的 Cookie 或凭据。以下是人工整理的摘要，不是随包提供的完整测试套件。
+Development and verification use temporary profile directories, self-owned loopback test pages, and **synthetic cookies**, never real account cookies or credentials. The following is a hand-maintained summary, not a complete test suite shipped with the package.
 
-- **DSH `0.3.0-rc.4` 兼容回归（2026-12-26）**：用官方 npm 包和 pnpm 11 在隔离的官方 DSH 0.3 实例中，分别从目录和 `dafeiyu-cinema-1.5.0-dsh0.3.0-rc.4.tgz` 安装成功。官方 Web UI 中影院入口与主面板挂载、状态 ready、主视觉图完整加载；点击 B站后，插件自己的 Edge 加载真实 B站页面，客户端 Canvas 收到 `1160×790` JPEG。鼠标移动与滚轮经实际 DSH 0.3 客户端与 Host 转发到远端页面，远端观测到 `pointermove` 计数 1、滚轮 `deltaY=500`、`scrollY` 从 0 变为 750；页面错误与 Host 警告均为 0。验证使用隔离资料目录，没有登录真实账号。
-- **1.5.0 新增频道**：八个频道定义、中英文字典和 Host 合法频道检查通过。隔离真实 Edge 打开原四个站点（哔哩哔哩、抖音、腾讯视频、快手）均到达 ready 并收到有效 `1280×760` JPEG；四个新站点在开发网络下的实测结果为：Twitch、YouTube 出现连接超时或重置；TikTok 连接被重置；Netflix 返回 “Not Available” 区域页（无标题、无视频），因此没有把新站点标记为播放已验证。
-- **1.4.0 自适应串流**：真实 Edge 持续动画页由固定 75 ms 档的约 12.0 fps 提升到 20.3 fps，帧间隔 p50 83.7 ms → 49.9 ms、p95 89.2 ms → 53.4 ms。连续变化时进入 40 ms 档；停止变化后不再收到新帧且目标回到 75 ms；输入后立即回到快速档约 0.9 秒。真实客户端包在 Edge 中验证了双击／三击、滚轮、输入队列、NumpadEnter、AltGr、焦点退出和错误重试。
-- **1.4.0 串流错误**：模型注入连续 5 次 `Page.startScreencast` 失败后广播 `stream-failed`；真实客户端显示本地化错误、关闭失效 SSE，点击重试可建立新流。
-- **1.3.1 数据与可靠性**：登录 Cookie 保底、同值不续期、换值重新计期、到期不恢复、短长期限规则通过；模拟读取解密失败或格式损坏时原备份逐字节保留，恢复时补回旧 Cookie 并保留浏览器较新值／较长有效期。DPAPI 异步执行时事件循环仍处理定时器。真实 Edge 中 UTF-8 分块、并发打开、启动失败、自适应缩放、浏览器停顿等模型检查通过。
-- **历史正式环境**：1.3.0/1.4.0 的早期发布验证过 Windows 系统 Edge、持久登录资料和原有 B站登录可见；公开仓库不包含这些实机截图、浏览器资料或账号信息。1.4.0 及主分支 1.5.0 针对 DSH `0.4.0-alpha.1`；DSH `0.3.0-rc.4` 使用本兼容分支和对应安装包。
-- **已知边界**：没有等待真实六天做墙上时钟测试；长时间稳定性和压力、音频听感（当前没有音频串流，声音由后台浏览器自行处理）、不同地区网络／账号／DRM 及所有站点页面流程均未完整验收。
+- **DSH `0.3.0-rc.4` compatibility:** the official npm package `@deepseek-ai/dsh@0.3.0-rc.4` was installed in an isolated profile with pnpm 11, then the generated `dafeiyu-cinema-1.5.2-dsh0.3.0-rc.4.tgz` was installed through the DSH plugin command. The official Web UI loaded the plugin in English, Simplified Chinese, Korean, Russian, and Spanish; each locale showed its localized sidebar label, heading, channel count, and eight channel tabs. The Korean UI received a real `1160×790` Bilibili page Canvas frame with no uncaught page exceptions. The earlier 1.5.0 compatibility regression also verified real mouse-move and wheel forwarding through the DSH 0.3 client and Host.
+- **1.5.2 localization:** English, Simplified Chinese, Korean, Russian, and Spanish dictionaries have identical key sets. Language switching and localized plugin detail documents were verified in isolated DSH environments; English is the repository home page.
+- **1.5.0 channels:** eight channel definitions, five-language dictionaries, and the Host channel whitelist pass. A real isolated Edge loaded the original four sites (Bilibili, Douyin, Tencent Video, Kuaishou) to ready with valid `1280×760` JPEG frames. Under the development network, Twitch and YouTube timed out or reset, TikTok reset, and Netflix returned a “Not Available” regional page with no title or video; the new sites were therefore not marked as playback-verified.
+- **1.4.0 adaptive streaming:** on the same continuously animated page in real Edge, the fixed 75 ms cadence produced about 12.0 fps and the adaptive build about 20.3 fps. Frame-interval p50 improved from 83.7 ms to 49.9 ms, p95 from 89.2 ms to 53.4 ms. Continuous changes enter the 40 ms tier; after animation stops, no new frames are sent and the target returns to 75 ms; input immediately returns to about 0.9 seconds of the fast tier. A real client bundle in Edge verified double/triple-click, wheel, input queueing, NumpadEnter, AltGr, focus exit, and error retry.
+- **1.4.0 stream errors:** a model injecting five consecutive `Page.startScreencast` failures broadcasts `stream-failed`; the real client shows a localized error, closes the failed SSE, and retry establishes a new stream.
+- **1.3.1 data and reliability:** cookie minimum, same-value non-extension, reset on new value, expired-cookie omission, and short/long expiry rules pass. With simulated decryption failures or corrupt formats, the original backup is preserved byte-for-byte; recovery restores missing old cookies while keeping newer live values and longer expiry. DPAPI now runs asynchronously while the event loop continues processing timers. Real-Edge checks cover UTF-8 chunking, concurrent open, startup failure, adaptive resizing, and browser pauses.
+- **Historical release environments:** 1.3.0/1.4.0 validation saw Windows system Edge, persistent sign-in profiles, and existing Bilibili sign-in visible. Those real-account screenshots and runtime data are not included in the public repository. The 1.4.0 and 1.5.x main builds target DSH `0.4.0-alpha.1`; `0.3.0-rc.4` uses its separate compatibility branch and README.
+- **Known limits:** no wall-clock six-day wait was performed; long-duration stability and stress testing, audio listening tests (no audio is streamed; the background browser handles sound itself), different regional networks/accounts/DRM, and every site workflow have not been fully verified.
 
-## 开发与维护
+## Personal project and maintenance
 
-欢迎通过 GitHub Issue 和 Pull Request 参与。改动 `host-1.5.0.cjs`、`client.js` 等运行时代码后，请至少用临时 `DSH_HOME` 与独立浏览器资料目录验证，不要用真实账号或生产 Cookie 做测试；提交日志、截图、录制或测试数据前请移除个人账号、头像昵称、推荐内容、本机用户名／路径、会话 ID、令牌和其他隐私信息。
+This is the author's personal hobby project. **It does not accept outside development, maintenance, pull requests, co-maintenance, or offers to take over maintenance, and it does not handle feature requests.** GitHub Issues, Discussions, Projects, and Wiki are disabled. The code is MIT-licensed, so you may fork it for your own use, but upstream will not merge external changes.
 
-## 许可
+For local maintenance, the author uses a temporary `DSH_HOME` and separate browser profile directories, never real accounts or production cookies for automated tests. Personal accounts, avatars, nicknames, recommendations, local usernames/paths, session IDs, tokens, and other private information are removed from logs, screenshots, recordings, and test data before any commit.
 
-代码采用 [MIT License](./LICENSE) 许可。站点品牌、视频内容及其服务归各权利人所有；本项目与 DeepSeek、哔哩哔哩、抖音、腾讯视频、快手、Twitch、Netflix、YouTube、TikTok 没有官方关联。
+## License
+
+Code is licensed under the [MIT License](./LICENSE). Site names, brands, video content, and services belong to their respective owners. This project has no official affiliation with DeepSeek, Bilibili, Douyin, Tencent Video, Kuaishou, Twitch, Netflix, YouTube, or TikTok.
