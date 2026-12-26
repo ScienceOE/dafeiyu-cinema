@@ -2,6 +2,8 @@
 
 Dafeiyu Cinema es un plugin personal de afición para DeepSeek Harness. No es un plugin oficial de DeepSeek. El autor lo desarrolla y mantiene en solitario y no acepta desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni solicitudes de funciones. Puedes hacer un fork bajo la licencia MIT para tu propio uso.
 
+**Alcance del soporte:** este es un plugin de código abierto mantenido personalmente, y solo se garantizan los entornos verificados por el autor. Si aparecen problemas de instalación o funcionamiento en otros sistemas, navegadores o entornos de sitios web, resuélvelos por tu cuenta, crea un fork y modifícalo, o pide ayuda a un agente local. El autor no proporciona adaptación para entornos concretos, no atiende solicitudes de funciones ni ofrece soporte de mantenimiento.
+
 ## Empezar a ver
 
 1. Instala el Release que coincida con tu versión de DSH. La compilación principal está destinada a DSH `0.4.0-alpha.1`; DSH `0.3.0-rc.4` tiene un Release de compatibilidad independiente. No instales ambas compilaciones a la vez.
