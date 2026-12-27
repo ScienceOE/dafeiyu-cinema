@@ -7,8 +7,8 @@
 ## 开始观看
 
 1. 安装与你的 DSH 版本对应的构建（只装一个；完整命令见 README）：
-   - **DSH Desktop `0.4.0-rc.1` 开发版构建** → `dafeiyu-cinema@1.7.0`（npm `next`；GitHub Release `v1.7.0`）。
-   - **官方 `@deepseek-ai/dsh@0.3.0-rc.5`** → `dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5`（npm `latest`；GitHub Release `v1.7.0-dsh0.3.0-rc.5`）。
+   - **DSH Desktop `0.4.0-rc.1` 开发版构建** → `dafeiyu-cinema@1.7.1`（npm `next`；GitHub Release `v1.7.1`）。
+   - **官方 `@deepseek-ai/dsh@0.3.0-rc.5`** → `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`（npm `latest`；GitHub Release `v1.7.1-dsh0.3.0-rc.5`）。
 2. 点击 DSH 左侧栏的 **大肥鱼影院**。
 3. 从八个频道里选一个，在面板内站点自己的页面上登录、搜索或浏览。每个频道有独立标签页；切换时已经打开的频道会保留。
 

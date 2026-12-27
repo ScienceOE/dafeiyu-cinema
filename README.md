@@ -12,10 +12,10 @@ An open-source sidebar cinema plugin for DeepSeek Harness. Click **Dafeiyu Cinem
 >
 > | Your DSH | Package to install | npm tag | GitHub Release |
 > | --- | --- | --- | --- |
-> | Official `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5` | `latest` | `v1.7.0-dsh0.3.0-rc.5` |
-> | DSH Desktop `0.4.0-rc.1` development build | `dafeiyu-cinema@1.7.0` | `next` | `v1.7.0` |
+> | Official `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `latest` | `v1.7.1-dsh0.3.0-rc.5` |
+> | DSH Desktop `0.4.0-rc.1` development build | `dafeiyu-cinema@1.7.1` | `next` | `v1.7.1` |
 >
-> **Install only one build.** A bare `npm install dafeiyu-cinema` installs npm `latest`, which is the build for official DSH `0.3.0-rc.5`. For DSH Desktop `0.4.0-rc.1`, use `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.0`, or the `v1.7.0` GitHub Release.
+> **Install only one build.** A bare `npm install dafeiyu-cinema` installs npm `latest`, which is the build for official DSH `0.3.0-rc.5`. For DSH Desktop `0.4.0-rc.1`, use `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.1`, or the `v1.7.1` GitHub Release.
 >
 > **Personal project:** developed and maintained solely by its author. External development, maintenance, pull requests, co-maintenance, and offers to take over maintenance are not accepted. GitHub Issues and Discussions are closed. You are welcome to fork it under the MIT License for your own use, but upstream will not merge outside changes.
 >
@@ -56,15 +56,15 @@ The plugin only opens each site's own pages in a local browser. It does not prox
 
 ### Requirements
 
-- Windows. The `1.7.0` build was verified on the DSH Desktop `0.4.0-rc.1` development build on 2026-12-27; `engines.dsh` is `^0.4.0-alpha.1`.
+- Windows. The `1.7.1` package updates documentation and package metadata only; its runtime code is identical to `1.7.0`, which was verified on the DSH Desktop `0.4.0-rc.1` development build on 2026-12-27. `engines.dsh` is `^0.4.0-alpha.1`.
 - Microsoft Edge or Google Chrome must be installed locally. There is no public CDN, runtime npm dependency, or install script. macOS, Linux, and other desktop platforms have not been individually verified in a real GUI.
 
 ### Install from npm
 
 | Your DSH | Command | Installs |
 | --- | --- | --- |
-| Official `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` or `npm install dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5` | `1.7.0-dsh0.3.0-rc.5` |
-| DSH Desktop `0.4.0-rc.1` development build | `npm install dafeiyu-cinema@next` or `npm install dafeiyu-cinema@1.7.0` | `1.7.0` |
+| Official `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` or `npm install dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `1.7.1-dsh0.3.0-rc.5` |
+| DSH Desktop `0.4.0-rc.1` development build | `npm install dafeiyu-cinema@next` or `npm install dafeiyu-cinema@1.7.1` | `1.7.1` |
 
 A bare `npm install dafeiyu-cinema` is the same as `@latest`: it installs the official DSH `0.3.0-rc.5` build, **not** the DSH Desktop `0.4.0-rc.1` build.
 
@@ -72,25 +72,25 @@ A bare `npm install dafeiyu-cinema` is the same as `@latest`: it installs the of
 
 Choose the pair that matches your DSH version.
 
-**Official `@deepseek-ai/dsh@0.3.0-rc.5` → package `dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5`** (Release [`v1.7.0-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.0-dsh0.3.0-rc.5); branch `compat/dsh-0.3.0-rc.5`):
+**Official `@deepseek-ai/dsh@0.3.0-rc.5` → package `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`** (Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5); branch `compat/dsh-0.3.0-rc.5`):
 
 ```powershell
-git clone --branch v1.7.0-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.1-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-This creates `dafeiyu-cinema-1.7.0-dsh0.3.0-rc.5.tgz`.
+This creates `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz`.
 
-**DSH Desktop `0.4.0-rc.1` development build → package `dafeiyu-cinema@1.7.0`** (Release [`v1.7.0`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.0); branch `main`):
+**DSH Desktop `0.4.0-rc.1` development build → package `dafeiyu-cinema@1.7.1`** (Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1); branch `main`):
 
 ```powershell
-git clone --branch v1.7.0 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.1 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-This creates `dafeiyu-cinema-1.7.0.tgz`.
+This creates `dafeiyu-cinema-1.7.1.tgz`.
 
 Then install the generated archive for your DSH version through DSH's plugin manager (local archive). Alternatively, use the local-directory install option on the checked-out repository root containing `package.json`, then enable **Dafeiyu Cinema**. Install only one build. Do not hand-edit the profile's `package.json` or `cordis.patch.yml`.
 
@@ -98,8 +98,8 @@ Then install the generated archive for your DSH version through DSH's plugin man
 
 | Your DSH | Download this asset |
 | --- | --- |
-| Official `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.0-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.0-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.0-dsh0.3.0-rc.5.tgz` |
-| DSH Desktop `0.4.0-rc.1` development build | Release [`v1.7.0`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.0) → `dafeiyu-cinema-1.7.0.tgz` |
+| Official `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz` |
+| DSH Desktop `0.4.0-rc.1` development build | Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1) → `dafeiyu-cinema-1.7.1.tgz` |
 
 Install the downloaded `.tgz` through DSH's plugin manager (local archive).
 
