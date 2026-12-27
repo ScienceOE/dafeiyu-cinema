@@ -1352,6 +1352,7 @@ class CinemaHost {
         if (params.frameId !== tab.mainFrameId || tab.status === 'error') break
         tab.loading = false
         if (isHttp(tab.url)) { tab.firstHttpSeen = true; tab.status = 'ready'; clearTimeout(tab.timeout) }
+        if (tab.status === 'ready' && !tab.subscribers.size) await this.setNetworkMonitoring(tab, false)
         this.broadcastState(tab); void this.refreshTitle(tab); void this.refreshHistory(tab)
         break
       }
@@ -1359,6 +1360,7 @@ class CinemaHost {
         if (tab.status === 'error') break
         tab.loading = false
         if (isHttp(tab.url)) { tab.firstHttpSeen = true; tab.status = 'ready'; clearTimeout(tab.timeout) }
+        if (tab.status === 'ready' && !tab.subscribers.size) await this.setNetworkMonitoring(tab, false)
         this.broadcastState(tab); void this.refreshTitle(tab); void this.refreshHistory(tab)
         break
       }
@@ -1392,6 +1394,7 @@ class CinemaHost {
     clearTimeout(tab.timeout)
     this.broadcastState(tab)
     void this.stopScreencast(tab).catch(() => {})
+    void this.setNetworkMonitoring(tab, false).catch(() => {})
   }
 
   async refreshTitle(tab) {
@@ -1472,6 +1475,7 @@ class CinemaHost {
       viewport: safeViewport, subscribers: new Set(), frame: undefined, frameSeq: 0, screencasting: false, castWanted: false, castPending: undefined,
       lowLatencyUntil: Date.now() + NAVIGATION_LOW_LATENCY_MS, lastRawFrameAt: 0,
       removed: false, lastState: '', activation: this.nextActivation(platform), idleSince: Date.now(),
+      networkEnabled: false, networkWanted: false, networkPending: undefined,
     }
     this.tabs.set(platform, tab)
     const timeout = setTimeout(() => { if (tab.status !== 'ready' && tab.status !== 'error' && !tab.removed) this.failTab(tab, { code: 'timeout' }) }, 35000)
@@ -1479,8 +1483,6 @@ class CinemaHost {
     try {
       await cdp.send('Page.enable', {}, sessionId)
       await cdp.send('Page.bringToFront', {}, sessionId).catch(() => {})
-      await cdp.send('Runtime.enable', {}, sessionId)
-      await cdp.send('Network.enable', {}, sessionId)
       await cdp.send('Inspector.enable', {}, sessionId).catch(() => {})
       await cdp.send('Emulation.setUserAgentOverride', {
         userAgent: this.userAgent, userAgentMetadata: this.userAgentMetadata,
@@ -1499,6 +1501,39 @@ class CinemaHost {
     return tab
   }
 
+  /**
+   * Network events are only needed to diagnose main-document navigation.
+   * Keep them on while a channel is loading or has a viewer, and turn them off
+   * for background tabs so media-fragmented sites do not flood the shared CDP
+   * socket with unrelated request events. Runtime.enable is intentionally not
+   * used: the Host only evaluates scripts and does not consume Runtime events.
+   */
+  async setNetworkMonitoring(tab, enabled) {
+    if (!tab || tab.removed || !this.cdp) return false
+    tab.networkWanted = Boolean(enabled)
+    if (tab.networkPending) return tab.networkPending
+    if (tab.networkEnabled === tab.networkWanted) return true
+    const cdp = this.cdp
+    const run = (async () => {
+      try {
+        while (this.cdp === cdp && !tab.removed && tab.networkEnabled !== tab.networkWanted) {
+          const wanted = tab.networkWanted
+          try {
+            await cdp.send(wanted ? 'Network.enable' : 'Network.disable', {}, tab.sessionId, 5000)
+          } catch {
+            break
+          }
+          if (this.cdp !== cdp || tab.removed) return false
+          tab.networkEnabled = wanted
+        }
+        return this.cdp === cdp && !tab.removed && tab.networkEnabled === tab.networkWanted
+      } catch { return false }
+    })()
+    const tracked = run.finally(() => { if (tab.networkPending === tracked) tab.networkPending = undefined })
+    tab.networkPending = tracked
+    return tracked
+  }
+
   safeViewport(viewport) {
     const width = Number(viewport?.width)
     const height = Number(viewport?.height)
@@ -1513,6 +1548,8 @@ class CinemaHost {
   async navigateUrl(tab, url) {
     if (!tab || tab.removed || !this.cdp) return
     this.boostLatency(tab, NAVIGATION_LOW_LATENCY_MS)
+    tab.mainDocumentRequest = undefined
+    await this.setNetworkMonitoring(tab, true)
     tab.status = tab.status === 'ready' ? 'ready' : 'loading'; tab.loading = true; tab.error = undefined
     clearTimeout(tab.timeout)
     tab.timeout = setTimeout(() => { if (tab.status !== 'ready' && tab.status !== 'error' && !tab.removed) this.failTab(tab, { code: 'timeout' }) }, 35000); tab.timeout.unref?.()
@@ -1631,10 +1668,12 @@ class CinemaHost {
     if (activation !== undefined && tab.activation !== activation) return
     if (ifIdle && (tab.castWanted || tab.subscribers.size)) return
     try { await this.cdp.send('Runtime.evaluate', { expression: PAUSE_SCRIPT, returnByValue: true, awaitPromise: true, silent: true }, tab.sessionId, 5000) } catch {}
+    if (!tab.subscribers.size && !tab.removed) await this.setNetworkMonitoring(tab, false)
   }
 
   async resumeTab(tab) {
     if (!this.cdp || tab.removed) return
+    await this.setNetworkMonitoring(tab, true)
     try { await this.cdp.send('Runtime.evaluate', { expression: RESUME_SCRIPT, returnByValue: true, awaitPromise: true, silent: true }, tab.sessionId, 5000) } catch {}
   }
 
@@ -2004,6 +2043,7 @@ class CinemaHost {
     if (action === 'input') { await this.input(tab, payload.event); return { ok: true } }
     if (!this.cdp) throw Object.assign(new Error('Browser is not available'), { status: 503 })
     this.boostLatency(tab, NAVIGATION_LOW_LATENCY_MS)
+    if (['back', 'forward', 'reload', 'home'].includes(action)) await this.setNetworkMonitoring(tab, true)
     switch (action) {
       case 'back': if (tab.canGoBack && tab.historyIndex > 0) { await this.cdp.send('Page.navigateToHistoryEntry', { entryId: tab.history[tab.historyIndex - 1].id }, tab.sessionId); tab.loading = true; this.broadcastState(tab) } break
       case 'forward': if (tab.canGoForward && tab.historyIndex >= 0) { await this.cdp.send('Page.navigateToHistoryEntry', { entryId: tab.history[tab.historyIndex + 1].id }, tab.sessionId); tab.loading = true; this.broadcastState(tab) } break
