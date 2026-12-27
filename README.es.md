@@ -6,9 +6,18 @@
 
 Un plugin de cine de código abierto para la barra lateral de DeepSeek Harness. Haz clic en **Dafeiyu Cinema** en la barra lateral de DSH, elige uno de los ocho canales de vídeo o de retransmisiones en directo e inicia sesión, busca y mira en la propia página de cada sitio dentro del espacio de trabajo de DSH.
 
-> Compilación actual: **compatibilidad con DSH `0.3.0-rc.5`**, versión del paquete **`1.7.0-dsh0.3.0-rc.5`**, nombre del paquete **`dafeiyu-cinema`**, licencia MIT. No es un plugin oficial de DeepSeek y no está afiliado a ninguna de las plataformas de vídeo.
+> Paquete: **`dafeiyu-cinema`** · licencia MIT. No es un plugin oficial de DeepSeek y no está afiliado a ninguna de las plataformas de vídeo.
 >
-> **Solo para DSH `0.3.0-rc.5`.** Las funciones y el código de ejecución coinciden con main 1.7.0; esta rama solo cambia la versión del paquete, `engines.dsh` y la documentación específica de la rama. La compilación principal `1.7.0` está destinada a DSH `0.4.x` y se verificó en la compilación de desarrollo de DSH Desktop `0.4.0-rc.1`. Elige el Release que coincida con tu versión de DSH; no instales ambas compilaciones a la vez.
+> **Elige primero la compilación según tu versión de DSH:**
+>
+> | Tu DSH | Instala este paquete | Etiqueta npm | GitHub Release |
+> | --- | --- | --- | --- |
+> | oficial `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `latest` | `v1.7.1-dsh0.3.0-rc.5` |
+> | compilación de desarrollo de DSH Desktop `0.4.0-rc.1` | `dafeiyu-cinema@1.7.1` | `next` | `v1.7.1` |
+>
+> **Instala solo una compilación.** `npm install dafeiyu-cinema` sin versión instala npm `latest`, que es la compilación para el DSH oficial `0.3.0-rc.5`. Para DSH Desktop `0.4.0-rc.1`, usa `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.1` o el GitHub Release `v1.7.1`.
+>
+> **Esta rama proporciona la compilación para DSH `0.3.0-rc.5`: `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`.** La compilación para DSH Desktop `0.4.0-rc.1` está en `main`.
 >
 > **Proyecto personal:** desarrollado y mantenido únicamente por su autor. No se aceptan desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni ofertas de terceros para asumir el mantenimiento. GitHub Issues y Discussions están cerrados. Puedes hacer un fork bajo la licencia MIT para tu propio uso, pero el proyecto original no fusionará cambios externos.
 >
@@ -49,23 +58,54 @@ El plugin solo abre las páginas propias de cada sitio en un navegador local. No
 
 ### Requisitos
 
-- Esta compilación de compatibilidad se desarrolla para Windows y se verificó el 27-12-2026 en el entorno Windows + Edge con el perfil Web de la CLI oficial `@deepseek-ai/dsh@0.3.0-rc.5`; `engines.dsh` en `package.json` es `^0.3.0-rc.5`.
-- La compilación principal `1.7.0` está destinada a DSH `0.4.x` y se verificó en la compilación de desarrollo de DSH Desktop `0.4.0-rc.1`; no es para DSH `0.3.0-rc.5`. La rama independiente `compat/dsh-0.3.0-rc.4` se mantiene para DSH `0.3.0-rc.4`. Elige el Release que coincida con tu versión de DSH; no instales ambas compilaciones a la vez.
+- El paquete `1.7.1-dsh0.3.0-rc.5` solo actualiza la documentación y los metadatos del paquete; su código en tiempo de ejecución es idéntico a la compilación de compatibilidad `1.7.0-dsh0.3.0-rc.5`, verificado el 27-12-2026 en el perfil Web de la CLI oficial `@deepseek-ai/dsh@0.3.0-rc.5` en Windows + Edge. `engines.dsh` es `^0.3.0-rc.5`.
 - Microsoft Edge o Google Chrome deben estar instalados localmente. No hay CDN pública, dependencia de npm en tiempo de ejecución ni script de instalación. Otras plataformas de escritorio, como macOS y Linux, no se han verificado individualmente en una GUI real.
+
+### Instalación desde npm
+
+| Tu DSH | Comando | Instala |
+| --- | --- | --- |
+| oficial `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` o `npm install dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `1.7.1-dsh0.3.0-rc.5` |
+| compilación de desarrollo de DSH Desktop `0.4.0-rc.1` | `npm install dafeiyu-cinema@next` o `npm install dafeiyu-cinema@1.7.1` | `1.7.1` |
+
+`npm install dafeiyu-cinema` sin versión equivale a `@latest`: instala la compilación para el DSH oficial `0.3.0-rc.5`, **no** la de DSH Desktop `0.4.0-rc.1`.
 
 ### Instalación desde el código fuente de GitHub
 
+Elige el par que coincida con tu versión de DSH.
+
+**DSH oficial `@deepseek-ai/dsh@0.3.0-rc.5` → paquete `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`** (Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5), rama `compat/dsh-0.3.0-rc.5`):
+
 ```powershell
-git clone -b compat/dsh-0.3.0-rc.5 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.1-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-En el gestor de plugins de DSH, usa la opción de instalación desde un directorio local y selecciona la raíz del repositorio que contiene `package.json`; a continuación, activa **Dafeiyu Cinema**. También puedes instalar el archivo `.tgz` generado mediante el gestor de plugins. No edites manualmente el `package.json` ni el `cordis.patch.yml` del perfil.
+Se genera `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz`.
 
-### npm
+**Compilación de desarrollo de DSH Desktop `0.4.0-rc.1` → paquete `dafeiyu-cinema@1.7.1`** (Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1), rama `main`):
 
-El nombre del paquete es **`dafeiyu-cinema`**. Esta compilación de compatibilidad se publica como **`dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5`** y es la etiqueta `latest` de npm, en correspondencia con el canal `latest` oficial de npm para DSH. Instálala con `npm install dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5` o, en DSH `0.3.0-rc.5`, con `npm install dafeiyu-cinema`; **la página del paquete en npm enumera las versiones disponibles allí**. La compilación principal `1.7.0` para DSH `0.4.x` está disponible bajo la etiqueta `next`. No instales ambas compilaciones a la vez.
+```powershell
+git clone --branch v1.7.1 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+cd dafeiyu-cinema
+npm pack
+```
+
+Se genera `dafeiyu-cinema-1.7.1.tgz`.
+
+Después, instala el archivo generado para tu versión de DSH mediante el gestor de plugins de DSH (archivo local). También puedes usar la instalación desde directorio local y seleccionar la raíz del repositorio ya descargado que contiene `package.json`; luego activa **Dafeiyu Cinema**. Instala solo una compilación. No edites manualmente el `package.json` ni el `cordis.patch.yml` del perfil.
+
+### Instalación desde un GitHub Release
+
+| Tu DSH | Descarga este archivo |
+| --- | --- |
+| oficial `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz` |
+| compilación de desarrollo de DSH Desktop `0.4.0-rc.1` | Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1) → `dafeiyu-cinema-1.7.1.tgz` |
+
+Instala el `.tgz` descargado mediante el gestor de plugins de DSH (archivo local).
+
+DSH `0.3.0-rc.4` es una versión anterior: usa el Release independiente `v1.6.0-dsh0.3.0-rc.4` y la rama `compat/dsh-0.3.0-rc.4`.
 
 Después de actualizar o modificar el código del Host, vuelve a cargar el plugin y confirma qué navegador se está ejecutando realmente. DSH puede almacenar en caché los módulos CommonJS ya cargados; esta versión usa un nombre de archivo del Host con número de versión (`host-1.7.0.cjs`).
 
