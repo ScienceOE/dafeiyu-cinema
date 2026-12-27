@@ -6,7 +6,7 @@ Dafeiyu Cinema is a personal hobby plugin for DeepSeek Harness. It is not an off
 
 ## Start watching
 
-1. Install the release matching your DSH version. The existing `1.6.0` main build is compatible with DSH `0.4.0-rc.1` and was smoke-tested on Windows Desktop + Edge (plugin activation, cinema home, and the real Bilibili page with live frames); this was not a full re-test of other sites or every feature. DSH `0.3.0-rc.4` has a separate compatibility release. Do not install both builds together.
+1. Install the release matching your DSH version. The `1.7.0` main build was accepted on Windows Desktop `0.4.0-rc.1` + Edge for opening channels and live frames, closing the current/all channels, full private-browser release, warm reuse, and cold relaunch; this was not an exhaustive re-test of every site or feature. DSH `0.3.0-rc.4` has a separate compatibility release. Do not install both builds together.
 2. Click **Dafeiyu Cinema** in the DSH sidebar.
 3. Choose one of the eight channels and sign in, search, or browse on that site's own page inside the panel. Each channel has its own tab; opened channels stay loaded while you switch.
 
@@ -19,6 +19,7 @@ The plugin is only a viewer and input bridge for the sites' official pages. It d
 - **Paste:** use the normal paste shortcut or context-menu paste. Only plain text is sent, up to 2,048 characters. Images, rich text, and files are not pasted, and the site receives inserted text rather than a native `paste` event.
 - **Toolbar:** back, forward, home, and reload operate on the current channel.
 - **Leaving and returning:** leaving a channel pauses playing audio/video elements and running WebAudio. Returning resumes only the media and audio contexts that this plugin paused; media you had already paused stays paused.
+- **Closing and cleanup:** **Close channel** in the toolbar closes the current page and returns to the home screen; **Close all channels** asks for confirmation. Closing the last channel also shuts down the private browser without signing out. A channel with no viewer for about 15 minutes is released automatically (checked every 30 seconds); reopening within that window reuses the existing page.
 - **Errors:** a failed page or stream shows an error with **Try again**. Retry also restarts the private browser if its control channel has stopped responding.
 
 ## Sign-in retention

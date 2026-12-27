@@ -6,7 +6,7 @@
 
 An open-source sidebar cinema plugin for DeepSeek Harness. Click **Dafeiyu Cinema** in the DSH sidebar, choose one of eight video or live-streaming channels, and sign in, search, and watch on each site's own page inside the DSH workspace.
 
-> Current version **1.6.0**, package name **`dafeiyu-cinema`**, MIT License. This is not an official DeepSeek plugin and is not affiliated with any of the video platforms.
+> Current version **1.7.0**, package name **`dafeiyu-cinema`**, MIT License. This is not an official DeepSeek plugin and is not affiliated with any of the video platforms.
 >
 > **Personal project:** developed and maintained solely by its author. External development, maintenance, pull requests, co-maintenance, and offers to take over maintenance are not accepted. GitHub Issues and Discussions are closed. You are welcome to fork it under the MIT License for your own use, but upstream will not merge outside changes.
 >
@@ -34,6 +34,7 @@ The plugin only opens each site's own pages in a local browser. It does not prox
 ## Features
 
 - **Eight channels:** every channel has its own tab. Switching channels keeps a page in the background, while leaving a channel pauses playing audio/video elements and running WebAudio, and returning resumes only media that this plugin paused.
+- **Channel memory controls:** the current-channel toolbar has **Close channel**; the home screen shows opened channels and **Close all channels** with a confirmation. Closing the last channel (or closing all) saves a final encrypted cookie snapshot and shuts down the entire private browser, while DSH and the plugin stay enabled. A channel with no viewer for about 15 minutes is released automatically (checked every 30 seconds); returning before then reuses its warm page. Closing a page does not sign you out.
 - **Five languages:** the plugin UI and documentation are available in English, Simplified Chinese, Korean, Russian, and Spanish. The repository's default home page is English. The UI follows DSH's language selection; Korean is supplied by this plugin as an additional language pack.
 - **Edge first, Chrome fallback:** on Windows, the plugin prefers the installed Microsoft Edge and falls back to Google Chrome when Edge is not found. `DSH_DAFEIYU_BROWSER` overrides the choice. Edge and Chrome use separate profile directories so they cannot lock or stop each other's browser process.
 - **Adaptive streaming:** the target interval is about **40 ms** while the picture changes continuously or after recent input, returning to **75 ms** when the page is quiet. JPEG quality remains **95**. Each subscriber keeps at most one pending newer frame and respects backpressure.
@@ -46,7 +47,7 @@ The plugin only opens each site's own pages in a local browser. It does not prox
 
 ### Requirements
 
-- The main build is developed for Windows and tested with DSH Desktop `0.4.0-rc.1` (smoke-verified on 2026-12-27); `engines.dsh` in `package.json` remains `^0.4.0-alpha.1`, which accepts `0.4.0-rc.1` and `0.4.0` but not every later `0.4.x` prerelease or `0.5.0`.
+- The 1.7.0 main build is developed for Windows and was verified with DSH Desktop `0.4.0-rc.1` on 2026-12-27; `engines.dsh` in `package.json` remains `^0.4.0-alpha.1`, which accepts `0.4.0-rc.1` and `0.4.0` but not every later `0.4.x` prerelease or `0.5.0`.
 - A separate `compat/dsh-0.3.0-rc.4` branch is provided for the official `@deepseek-ai/dsh@0.3.0-rc.4` release (the candidate version npm's `latest` tag pointed to at the time); its `engines.dsh` is `^0.3.0-rc.4`. Pick the Release matching your DSH version; do not install both builds together.
 - Microsoft Edge or Google Chrome must be installed locally. There is no public CDN, runtime npm dependency, or install script. Other desktop platforms, including macOS and Linux, have not been individually verified in a real GUI.
 
@@ -62,9 +63,9 @@ In DSH's plugin manager, use the local-directory install option and select the r
 
 ### npm
 
-The package name is **`dafeiyu-cinema`**. Publication to npm is controlled by the author; **the npm package page lists the versions actually available there**. If 1.6.0 is not yet available on npm, install this GitHub Release or build from source with `npm pack`; the 1.6.0 GitHub Release contains the complete five-language documentation.
+The package name is **`dafeiyu-cinema`**. Install the current release from npm with `npm install dafeiyu-cinema@1.7.0`; **the npm package page lists the versions actually available there**. The 1.7.0 GitHub Release contains the complete five-language documentation.
 
-After upgrading or changing Host code, reload the plugin and confirm which browser is actually running. DSH may cache loaded CommonJS modules; this release uses a versioned Host filename (`host-1.6.0.cjs`).
+After upgrading or changing Host code, reload the plugin and confirm which browser is actually running. DSH may cache loaded CommonJS modules; this release uses a versioned Host filename (`host-1.7.0.cjs`).
 
 ## Sign-in retention: about six days minimum
 
@@ -101,7 +102,7 @@ Secure rendering needs a reasonably recent browser and Web APIs. The plugin has 
 ## Files
 
 - `client.js`: browser-side React main panel, eight channels, five-language dictionaries, canvas, input proxy, toolbars, theme styles, whale artwork reference, and error views.
-- `host-1.6.0.cjs`: local Host browser service, Edge-first/Chrome-fallback selection, engine-isolated profile directories and verified PID reattachment, SSE and command routes, CookieVault with runtime expiry write-back, asynchronous DPAPI, adaptive 40/75 ms frame pacing, stream failure state, CDP input forwarding, coherent browser identity, precise media/WebAudio pause and resume, popup compatibility, restart recovery, and cleanup.
+- `host-1.7.0.cjs`: local Host browser service, Edge-first/Chrome-fallback selection, engine-isolated profile directories and verified PID reattachment, SSE and command routes, CookieVault with runtime expiry write-back, asynchronous DPAPI, adaptive 40/75 ms frame pacing, stream failure state, CDP input forwarding, coherent browser identity, precise media/WebAudio pause and resume, popup compatibility, restart recovery, explicit channel closing, idle browser release, and on-demand CDP network monitoring.
 - `index.js`: registers the Host `webServer` routes and lifecycle.
 - `README.md`, `README.zh.md`, `README.ko.md`, `README.ru.md`, `README.es.md`: documentation in five languages; this file is English.
 - `docs/GUIDE*.md`: short quick-start guides in five languages, used as the plugin manager's default Overview document instead of the long verification notes.
@@ -111,6 +112,7 @@ Secure rendering needs a reasonably recent browser and Web APIs. The plugin has 
 
 Development and verification use temporary profile directories, self-owned loopback test pages, and **synthetic cookies**, never real account cookies or credentials. The following is a hand-maintained summary, not a complete test suite shipped with the package.
 
+- **1.7.0 memory lifecycle and event scoping:** real DSH Desktop `0.4.0-rc.1` + Edge acceptance verified opening channels and live frames, closing the current channel and all channels with confirmation/cancel, full private-browser release with the process count returning to zero, warm reuse within the idle window, cold relaunch, and closing the last channel from the toolbar. Isolated real-Edge tests covered synthetic-cookie final snapshots and restore across relaunch, the 15-minute idle-release path with an accelerated timer, explicit close/relaunch/close-all, navigation error classification, `Runtime.evaluate` without Runtime events, and on-demand Network monitoring. Under a synthetic noisy-background benchmark, CDP events fell about 97.6% and Host CPU about 88%; foreground frame cadence did not show a measured improvement. Long-duration multi-site stress, audio/input regression at all eight sites, and real-account server-side session retention were not revalidated.
 - **DSH `0.4.0-rc.1` compatibility (2026-12-27):** the unchanged `1.6.0` package is compatible with the DSH Desktop `0.4.0-rc.1` update in the verified Windows + Edge environment. Runtime inspection confirmed that the plugin was enabled and active; a real-window smoke test opened the cinema home showing all eight channels and a Bilibili channel displaying its real page with live frame updates. Only this smoke test was run on `rc.1`; other sites, input, audio, video playback, login retention, and error recovery were not re-tested item by item.
 - **1.5.2 localization:** English, Simplified Chinese, Korean, Russian, and Spanish dictionaries have identical key sets. Language switching and localized plugin detail documents were verified in isolated DSH environments; English is the repository home page.
 - **1.6.0 cookie, media, and browser fixes:** in an isolated real Edge, a synthetic one-hour non-session cookie was extended to its six-day floor once, follow-up snapshots made no additional write, and a restart restored the later expiry from the DPAPI vault. Leaving a channel suspended running WebAudio and paused playing DOM and detached audio while leaving user-paused media alone; returning resumed only plugin-paused objects. A trusted `target="_blank"` click reached the site listener and navigated the panel channel. UA, `Sec-CH-UA` request headers, and `navigator.userAgentData` agreed on Chrome 159 without Edge brands. An injected CDP timeout on retry replaced the hung browser and produced a ready tab in about 3.3 seconds. Reattached-process tests confirmed graceful exit-state updates, verified command-line ownership, and no signal to a mismatched process. Follow-up checks covered a non-ASCII profile path, exact rather than prefix path ownership, late window-level cancellation, folding a missing named target, revoking ownership after a later explicit pause/suspend, and monotonically increasing activation across retry so a stale pause could not stop the replacement.

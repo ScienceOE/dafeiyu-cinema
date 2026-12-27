@@ -6,7 +6,7 @@ Dafeiyu Cinema es un plugin personal de afición para DeepSeek Harness. No es un
 
 ## Empezar a ver
 
-1. Instala el Release que coincida con tu versión de DSH. La compilación principal existente `1.6.0` es compatible con DSH `0.4.0-rc.1` y se ha sometido a una prueba de humo en Windows Desktop + Edge (activación del plugin, inicio del cine y página real de Bilibili con fotogramas en tiempo real); esto no supone una repetición completa de las pruebas de otros sitios ni de todas las funciones. DSH `0.3.0-rc.4` tiene un Release de compatibilidad independiente. No instales ambas compilaciones a la vez.
+1. Instala el Release que coincida con tu versión de DSH. La compilación principal `1.7.0` superó la aceptación en Windows Desktop `0.4.0-rc.1` + Edge: apertura de canales y fotogramas en vivo, cierre del canal actual y de todos los canales, liberación completa del navegador privado, reutilización de la página tibia y relanzamiento en frío. Esto no supone una repetición completa de las pruebas de otros sitios ni de todas las funciones. DSH `0.3.0-rc.4` tiene un Release de compatibilidad independiente. No instales ambas compilaciones a la vez.
 2. Haz clic en **Dafeiyu Cinema** en la barra lateral de DSH.
 3. Elige uno de los ocho canales e inicia sesión, busca o navega en la página propia de ese sitio dentro del panel. Cada canal tiene su propia pestaña; los canales abiertos siguen cargados al cambiar de uno a otro.
 
@@ -19,6 +19,7 @@ El plugin es solo un visor y un puente de entrada para las páginas oficiales de
 - **Pegar:** usa el atajo de pegado habitual o pega desde el menú contextual. Solo se envía texto plano, hasta 2048 caracteres. No se pegan imágenes, texto enriquecido ni archivos, y el sitio recibe el texto insertado en lugar de un evento `paste` nativo.
 - **Barra de herramientas:** los botones de atrás, adelante, inicio y recargar actúan sobre el canal actual.
 - **Salir y volver:** al abandonar un canal, se pausan los elementos de audio/vídeo en reproducción y las instancias de WebAudio en ejecución. Al volver, solo se reanudan los medios y los contextos de audio que este plugin pausó; los medios que ya tenías pausados siguen pausados.
+- **Cierre y limpieza automática:** **Cerrar canal** en la barra cierra la página actual y vuelve al inicio; **Cerrar todos los canales** pide confirmación. Al cerrar el último canal también se cierra el navegador privado sin cerrar la sesión. Un canal sin espectadores se libera automáticamente a los 15 minutos aproximadamente (comprobación cada 30 segundos); si se vuelve a abrir dentro de ese plazo, se reutiliza la página existente.
 - **Errores:** una página o una transmisión fallida muestra un error con **Reintentar**. Reintentar también reinicia el navegador privado si su canal de control ha dejado de responder.
 
 ## Retención del inicio de sesión

@@ -1,6 +1,6 @@
 {
   "name": "dafeiyu-cinema",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Dafeiyu Cinema: eight video and live-streaming sites in a DSH sidebar panel.",
   "type": "module",
   "license": "MIT",
@@ -28,7 +28,7 @@
   },
   "files": [
     "index.js",
-    "host-1.6.0.cjs",
+    "host-1.7.0.cjs",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
