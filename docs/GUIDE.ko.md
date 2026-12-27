@@ -7,8 +7,8 @@ Dafeiyu Cinema는 DeepSeek Harness용 개인 취미 플러그인입니다. 공�
 ## 시청 시작하기
 
 1. 사용 중인 DSH 버전에 맞는 빌드를 설치하세요(하나만 설치하며, 정확한 명령은 README에 있습니다):
-   - **공식 `@deepseek-ai/dsh@0.3.0-rc.5`** → `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` (npm `latest`, GitHub Release `v1.7.1-dsh0.3.0-rc.5`).
-   - **DSH Desktop `0.4.0-rc.1` 개발 빌드** → `dafeiyu-cinema@1.7.1` (npm `next`, GitHub Release `v1.7.1`).
+   - **공식 `@deepseek-ai/dsh@0.3.0-rc.5`** → `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` (npm `latest`, GitHub Release `v1.7.2-dsh0.3.0-rc.5`).
+   - **DSH Desktop `0.4.0-rc.1` 개발 빌드** → `dafeiyu-cinema@1.7.2` (npm `next`, GitHub Release `v1.7.2`).
    이 브랜치는 `0.3.0-rc.5` 호환 빌드이며, 인수 범위는 해당 Release 안내에 있습니다. 그 DSH `0.3.0-rc.5` 인수 실행에서 외부 사이트가 화면을 제공하지 않아 실시간 동영상 재생은 확인되지 않았습니다.
 2. DSH 사이드바에서 **Dafeiyu Cinema**를 클릭하세요.
 3. 8개 채널 중 하나를 선택하고 패널 안의 해당 사이트 자체 페이지에서 로그인하거나 검색하거나 둘러보세요. 각 채널에는 자체 탭이 있으며, 열린 채널은 전환하는 동안에도 계속 로드된 상태로 유지됩니다.

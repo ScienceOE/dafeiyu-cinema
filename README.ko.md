@@ -12,12 +12,12 @@ DeepSeek Harness용 오픈 소스 사이드바 시네마 플러그인입니다. 
 >
 > | 사용 중인 DSH | 설치할 패키지 | npm 태그 | GitHub Release |
 > | --- | --- | --- | --- |
-> | 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `latest` | `v1.7.1-dsh0.3.0-rc.5` |
-> | DSH Desktop `0.4.0-rc.1` 개발 빌드 | `dafeiyu-cinema@1.7.1` | `next` | `v1.7.1` |
+> | 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `latest` | `v1.7.2-dsh0.3.0-rc.5` |
+> | DSH Desktop `0.4.0-rc.1` 개발 빌드 | `dafeiyu-cinema@1.7.2` | `next` | `v1.7.2` |
 >
-> **빌드는 하나만 설치하세요.** 버전을 지정하지 않은 `npm install dafeiyu-cinema`는 npm `latest`를 설치하며, 이는 공식 DSH `0.3.0-rc.5`용 빌드입니다. DSH Desktop `0.4.0-rc.1`에는 `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.1` 또는 GitHub Release `v1.7.1`을 사용하세요.
+> **빌드는 하나만 설치하세요.** 버전을 지정하지 않은 `npm install dafeiyu-cinema`는 npm `latest`를 설치하며, 이는 공식 DSH `0.3.0-rc.5`용 빌드입니다. DSH Desktop `0.4.0-rc.1`에는 `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.2` 또는 GitHub Release `v1.7.2`을 사용하세요.
 >
-> **이 브랜치는 DSH `0.3.0-rc.5` 빌드인 `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`를 제공합니다.** DSH Desktop `0.4.0-rc.1` 빌드는 `main` 브랜치에 있습니다.
+> **이 브랜치는 DSH `0.3.0-rc.5` 빌드인 `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5`를 제공합니다.** DSH Desktop `0.4.0-rc.1` 빌드는 `main` 브랜치에 있습니다.
 >
 > **개인 프로젝트:** 이 프로젝트는 작성자 한 사람이 직접 개발하고 유지 관리합니다. 외부인의 개발, 유지 관리, 풀 리퀘스트, 공동 유지 관리 및 유지 관리 인수 제안은 받지 않습니다. GitHub Issues와 Discussions는 닫혀 있습니다. MIT 라이선스에 따라 자신의 용도로 포크하는 것은 환영하지만, 업스트림에서는 외부 변경 사항을 병합하지 않습니다.
 >
@@ -58,15 +58,15 @@ DeepSeek Harness용 오픈 소스 사이드바 시네마 플러그인입니다. 
 
 ### 요구 사항
 
-- 이 `1.7.1-dsh0.3.0-rc.5` 패키지는 문서와 패키지 메타데이터만 갱신하며, 런타임 코드는 2026-12-27 Windows + Edge 환경의 공식 `@deepseek-ai/dsh@0.3.0-rc.5` CLI Web 프로필에서 검증된 `1.7.0-dsh0.3.0-rc.5` 호환 빌드와 동일합니다. `engines.dsh`는 `^0.3.0-rc.5`입니다.
+- 이 `1.7.2-dsh0.3.0-rc.5` 패키지는 홈 일러스트와 이미지 캐시 버전을 갱신하며, 나머지 런타임 로직은 2026-12-27 Windows + Edge 환경의 공식 `@deepseek-ai/dsh@0.3.0-rc.5` CLI Web 프로필에서 검증된 `1.7.1-dsh0.3.0-rc.5`/`1.7.0-dsh0.3.0-rc.5` 기준선과 같습니다. `engines.dsh`는 `^0.3.0-rc.5`입니다.
 - Microsoft Edge 또는 Google Chrome이 로컬에 설치되어 있어야 합니다. 공개 CDN, 런타임 npm 의존성 또는 설치 스크립트는 없습니다. macOS, Linux 등 다른 데스크톱 플랫폼은 실제 GUI에서 개별적으로 검증되지 않았습니다.
 
 ### npm에서 설치
 
 | 사용 중인 DSH | 명령 | 설치되는 버전 |
 | --- | --- | --- |
-| 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` 또는 `npm install dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `1.7.1-dsh0.3.0-rc.5` |
-| DSH Desktop `0.4.0-rc.1` 개발 빌드 | `npm install dafeiyu-cinema@next` 또는 `npm install dafeiyu-cinema@1.7.1` | `1.7.1` |
+| 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` 또는 `npm install dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `1.7.2-dsh0.3.0-rc.5` |
+| DSH Desktop `0.4.0-rc.1` 개발 빌드 | `npm install dafeiyu-cinema@next` 또는 `npm install dafeiyu-cinema@1.7.2` | `1.7.2` |
 
 버전을 지정하지 않은 `npm install dafeiyu-cinema`는 `@latest`와 같으며, 공식 DSH `0.3.0-rc.5` 빌드를 설치합니다. DSH Desktop `0.4.0-rc.1` 빌드가 **아닙니다**.
 
@@ -74,25 +74,25 @@ DeepSeek Harness용 오픈 소스 사이드바 시네마 플러그인입니다. 
 
 사용 중인 DSH 버전에 맞는 명령을 선택하세요.
 
-**공식 `@deepseek-ai/dsh@0.3.0-rc.5` → 패키지 `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`** (Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5), 브랜치 `compat/dsh-0.3.0-rc.5`):
+**공식 `@deepseek-ai/dsh@0.3.0-rc.5` → 패키지 `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5`** (Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5), 브랜치 `compat/dsh-0.3.0-rc.5`):
 
 ```powershell
-git clone --branch v1.7.1-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.2-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-`dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz`가 생성됩니다.
+`dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz`가 생성됩니다.
 
-**DSH Desktop `0.4.0-rc.1` 개발 빌드 → 패키지 `dafeiyu-cinema@1.7.1`** (Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1), 브랜치 `main`):
+**DSH Desktop `0.4.0-rc.1` 개발 빌드 → 패키지 `dafeiyu-cinema@1.7.2`** (Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2), 브랜치 `main`):
 
 ```powershell
-git clone --branch v1.7.1 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.2 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-`dafeiyu-cinema-1.7.1.tgz`가 생성됩니다.
+`dafeiyu-cinema-1.7.2.tgz`가 생성됩니다.
 
 DSH 플러그인 관리자에서 해당 버전용으로 생성된 `.tgz`를 로컬 아카이브로 설치하세요. 또는 `package.json`이 있는 체크아웃된 저장소 루트를 로컬 디렉터리로 설치한 뒤 **Dafeiyu Cinema**를 활성화하세요. 빌드는 하나만 설치하세요. 프로필의 `package.json`이나 `cordis.patch.yml`을 직접 수정하지 마세요.
 
@@ -100,8 +100,8 @@ DSH 플러그인 관리자에서 해당 버전용으로 생성된 `.tgz`를 로�
 
 | 사용 중인 DSH | 내려받을 파일 |
 | --- | --- |
-| 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz` |
-| DSH Desktop `0.4.0-rc.1` 개발 빌드 | Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1) → `dafeiyu-cinema-1.7.1.tgz` |
+| 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz` |
+| DSH Desktop `0.4.0-rc.1` 개발 빌드 | Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2) → `dafeiyu-cinema-1.7.2.tgz` |
 
 내려받은 `.tgz`를 DSH 플러그인 관리자에서 로컬 아카이브로 설치하세요.
 
@@ -148,7 +148,7 @@ DSH `0.3.0-rc.4`는 이전 버전입니다. 별도 Release `v1.6.0-dsh0.3.0-rc.4
 - `index.js`: Host `webServer` 라우트와 수명 주기를 등록합니다.
 - `README.md`, `README.zh.md`, `README.ko.md`, `README.ru.md`, `README.es.md`: 5개 언어로 제공되는 문서입니다. 영어판은 README.md입니다.
 - `docs/GUIDE*.md`: 5개 언어로 제공되는 짧은 빠른 시작 안내이며, 긴 검증 노트 대신 플러그인 관리자의 기본 Overview 문서로 사용됩니다.
-- `package.json`, `cordis.patch.yml`, `assets/deepseek-whale.png`(360×640으로 최적화된 세로형 이미지, 약 228 KB), `icon.svg`, `locale/*.json`(5개 언어 플러그인 관리자 제목, 설명 및 상세 정보 진입점), `LICENSE`.
+- `package.json`, `cordis.patch.yml`, `assets/deepseek-whale.png`(360×640 최적화된 홈 일러스트, 약 233 KB), `icon.svg`, `locale/*.json`(5개 언어 플러그인 관리자 제목, 설명 및 상세 정보 진입점), `LICENSE`.
 
 ## 검증 요약
 

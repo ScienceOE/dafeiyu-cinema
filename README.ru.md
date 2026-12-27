@@ -12,12 +12,12 @@
 >
 > | Ваша версия DSH | Установите этот пакет | Тег npm | GitHub Release |
 > | --- | --- | --- | --- |
-> | официальный `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `latest` | `v1.7.1-dsh0.3.0-rc.5` |
-> | сборка для разработчиков DSH Desktop `0.4.0-rc.1` | `dafeiyu-cinema@1.7.1` | `next` | `v1.7.1` |
+> | официальный `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `latest` | `v1.7.2-dsh0.3.0-rc.5` |
+> | сборка для разработчиков DSH Desktop `0.4.0-rc.1` | `dafeiyu-cinema@1.7.2` | `next` | `v1.7.2` |
 >
-> **Устанавливайте только одну сборку.** Команда `npm install dafeiyu-cinema` без указания версии ставит npm `latest` — сборку для официального DSH `0.3.0-rc.5`. Для DSH Desktop `0.4.0-rc.1` используйте `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.1` или GitHub Release `v1.7.1`.
+> **Устанавливайте только одну сборку.** Команда `npm install dafeiyu-cinema` без указания версии ставит npm `latest` — сборку для официального DSH `0.3.0-rc.5`. Для DSH Desktop `0.4.0-rc.1` используйте `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.2` или GitHub Release `v1.7.2`.
 >
-> **Эта ветка содержит сборку для DSH `0.3.0-rc.5`: `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`.** Сборка для DSH Desktop `0.4.0-rc.1` находится в ветке `main`.
+> **Эта ветка содержит сборку для DSH `0.3.0-rc.5`: `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5`.** Сборка для DSH Desktop `0.4.0-rc.1` находится в ветке `main`.
 >
 > **Личный проект:** разрабатывается и сопровождается исключительно автором. Внешняя разработка и внешнее сопровождение, пул-реквесты, совместное сопровождение и предложения взять сопровождение на себя не принимаются. GitHub Issues и Discussions отключены. Вы можете создать форк на условиях лицензии MIT для собственного использования, но вышестоящий репозиторий не будет объединять внешние изменения.
 >
@@ -58,15 +58,15 @@
 
 ### Требования
 
-- Пакет `1.7.1-dsh0.3.0-rc.5` обновляет только документацию и метаданные пакета; его код времени выполнения идентичен совместимой сборке `1.7.0-dsh0.3.0-rc.5`, проверенной 27.12.2026 в официальном CLI-профиле Web пакета `@deepseek-ai/dsh@0.3.0-rc.5` в среде Windows + Edge. `engines.dsh` — `^0.3.0-rc.5`.
+- Пакет `1.7.2-dsh0.3.0-rc.5` заменяет иллюстрацию главной страницы и версию её кеша; остальная логика времени выполнения соответствует базовой версии `1.7.1-dsh0.3.0-rc.5`/`1.7.0-dsh0.3.0-rc.5`, проверенной 27.12.2026 в официальном CLI-профиле Web пакета `@deepseek-ai/dsh@0.3.0-rc.5` в среде Windows + Edge. `engines.dsh` — `^0.3.0-rc.5`.
 - Локально должны быть установлены Microsoft Edge или Google Chrome. Публичного CDN, npm-зависимостей времени выполнения и установочного скрипта нет. Другие настольные платформы, включая macOS и Linux, не проверялись отдельно в реальном графическом интерфейсе.
 
 ### Установка через npm
 
 | Ваша версия DSH | Команда | Что установится |
 | --- | --- | --- |
-| официальный `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` или `npm install dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `1.7.1-dsh0.3.0-rc.5` |
-| сборка для разработчиков DSH Desktop `0.4.0-rc.1` | `npm install dafeiyu-cinema@next` или `npm install dafeiyu-cinema@1.7.1` | `1.7.1` |
+| официальный `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` или `npm install dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `1.7.2-dsh0.3.0-rc.5` |
+| сборка для разработчиков DSH Desktop `0.4.0-rc.1` | `npm install dafeiyu-cinema@next` или `npm install dafeiyu-cinema@1.7.2` | `1.7.2` |
 
 Команда `npm install dafeiyu-cinema` без версии равнозначна `@latest`: она устанавливает сборку для официального DSH `0.3.0-rc.5`, а **не** сборку для DSH Desktop `0.4.0-rc.1`.
 
@@ -74,25 +74,25 @@
 
 Выберите команды для своей версии DSH.
 
-**Официальный `@deepseek-ai/dsh@0.3.0-rc.5` → пакет `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`** (Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5), ветка `compat/dsh-0.3.0-rc.5`):
+**Официальный `@deepseek-ai/dsh@0.3.0-rc.5` → пакет `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5`** (Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5), ветка `compat/dsh-0.3.0-rc.5`):
 
 ```powershell
-git clone --branch v1.7.1-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.2-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-Создаётся файл `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz`.
+Создаётся файл `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz`.
 
-**Сборка для разработчиков DSH Desktop `0.4.0-rc.1` → пакет `dafeiyu-cinema@1.7.1`** (Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1), ветка `main`):
+**Сборка для разработчиков DSH Desktop `0.4.0-rc.1` → пакет `dafeiyu-cinema@1.7.2`** (Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2), ветка `main`):
 
 ```powershell
-git clone --branch v1.7.1 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.2 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-Создаётся файл `dafeiyu-cinema-1.7.1.tgz`.
+Создаётся файл `dafeiyu-cinema-1.7.2.tgz`.
 
 Затем установите созданный для вашей версии DSH архив через менеджер плагинов DSH (локальный архив). Можно также выбрать установку из локального каталога и указать корень извлечённого репозитория с `package.json`, затем включить **Dafeiyu Cinema**. Установите только одну сборку. Не редактируйте вручную `package.json` профиля или `cordis.patch.yml`.
 
@@ -100,8 +100,8 @@ npm pack
 
 | Ваша версия DSH | Скачайте этот файл |
 | --- | --- |
-| официальный `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz` |
-| сборка для разработчиков DSH Desktop `0.4.0-rc.1` | Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1) → `dafeiyu-cinema-1.7.1.tgz` |
+| официальный `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz` |
+| сборка для разработчиков DSH Desktop `0.4.0-rc.1` | Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2) → `dafeiyu-cinema-1.7.2.tgz` |
 
 Установите скачанный `.tgz` через менеджер плагинов DSH (локальный архив).
 
@@ -148,7 +148,7 @@ DSH `0.3.0-rc.4` — старая версия: используйте отде�
 - `index.js`: регистрирует маршруты `webServer` в Host и управляет жизненным циклом.
 - `README.md`, `README.zh.md`, `README.ko.md`, `README.ru.md`, `README.es.md`: документация на пяти языках; этот файл — русская версия, английская версия — `README.md`.
 - `docs/GUIDE*.md`: краткие руководства для быстрого старта на пяти языках; используются как документ обзора (Overview) по умолчанию в менеджере плагинов вместо длинных заметок о проверках.
-- `package.json`, `cordis.patch.yml`, `assets/deepseek-whale.png` (оптимизированный портрет 360×640, около 228 КБ), `icon.svg`, `locale/*.json` (названия, описания и точки входа для подробных сведений в менеджере плагинов на пяти языках), `LICENSE`.
+- `package.json`, `cordis.patch.yml`, `assets/deepseek-whale.png` (оптимизированная иллюстрация для главной 360×640, около 233 КБ), `icon.svg`, `locale/*.json` (названия, описания и точки входа для подробных сведений в менеджере плагинов на пяти языках), `LICENSE`.
 
 ## Сводка проверок
 

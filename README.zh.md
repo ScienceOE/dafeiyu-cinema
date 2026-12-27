@@ -12,12 +12,12 @@
 >
 > | 你的 DSH | 安装这个包 | npm 标签 | GitHub Release |
 > | --- | --- | --- | --- |
-> | 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `latest` | `v1.7.1-dsh0.3.0-rc.5` |
-> | DSH Desktop `0.4.0-rc.1` 开发版构建 | `dafeiyu-cinema@1.7.1` | `next` | `v1.7.1` |
+> | 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `latest` | `v1.7.2-dsh0.3.0-rc.5` |
+> | DSH Desktop `0.4.0-rc.1` 开发版构建 | `dafeiyu-cinema@1.7.2` | `next` | `v1.7.2` |
 >
-> **两个构建只装一个。** 直接运行 `npm install dafeiyu-cinema` 会安装 npm `latest`，那是官方 DSH `0.3.0-rc.5` 的构建。DSH Desktop `0.4.0-rc.1` 请用 `dafeiyu-cinema@next`、`dafeiyu-cinema@1.7.1`，或 GitHub Release `v1.7.1`。
+> **两个构建只装一个。** 直接运行 `npm install dafeiyu-cinema` 会安装 npm `latest`，那是官方 DSH `0.3.0-rc.5` 的构建。DSH Desktop `0.4.0-rc.1` 请用 `dafeiyu-cinema@next`、`dafeiyu-cinema@1.7.2`，或 GitHub Release `v1.7.2`。
 >
-> **本分支提供 DSH `0.3.0-rc.5` 的构建：`dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`。** DSH Desktop `0.4.0-rc.1` 的构建在 `main` 分支。
+> **本分支提供 DSH `0.3.0-rc.5` 的构建：`dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5`。** DSH Desktop `0.4.0-rc.1` 的构建在 `main` 分支。
 >
 > **个人项目**：由作者独自开发和维护，不接受外部开发、维护、Pull Request、共同维护、代为维护或功能请求。GitHub Issues 和 Discussions 已关闭。你可以按 MIT 许可自行 Fork 使用，但上游不会合并外部修改。
 >
@@ -58,15 +58,15 @@
 
 ### 运行环境
 
-- 本 `1.7.1-dsh0.3.0-rc.5` 包只更新文档与包元数据；运行代码与已在 2026-12-27 通过官方 `@deepseek-ai/dsh@0.3.0-rc.5` CLI Web profile（Windows + Edge）验证的 `1.7.0-dsh0.3.0-rc.5` 兼容构建相同。`engines.dsh` 为 `^0.3.0-rc.5`。
+- 本 `1.7.2-dsh0.3.0-rc.5` 包更换首页插画并更新素材缓存版本；其余运行逻辑沿用已在 2026-12-27 通过官方 `@deepseek-ai/dsh@0.3.0-rc.5` CLI Web profile（Windows + Edge）验证的 `1.7.1-dsh0.3.0-rc.5`／`1.7.0-dsh0.3.0-rc.5` 基线。`engines.dsh` 为 `^0.3.0-rc.5`。
 - 本机需要安装 Microsoft Edge 或 Google Chrome；没有公共 CDN、运行时 npm 依赖或安装脚本。macOS、Linux 等其他桌面平台未逐一实机验证。
 
 ### 从 npm 安装
 
 | 你的 DSH | 命令 | 安装结果 |
 | --- | --- | --- |
-| 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` 或 `npm install dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5` | `1.7.1-dsh0.3.0-rc.5` |
-| DSH Desktop `0.4.0-rc.1` 开发版构建 | `npm install dafeiyu-cinema@next` 或 `npm install dafeiyu-cinema@1.7.1` | `1.7.1` |
+| 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` 或 `npm install dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `1.7.2-dsh0.3.0-rc.5` |
+| DSH Desktop `0.4.0-rc.1` 开发版构建 | `npm install dafeiyu-cinema@next` 或 `npm install dafeiyu-cinema@1.7.2` | `1.7.2` |
 
 直接运行 `npm install dafeiyu-cinema` 等同于 `@latest`：它会安装官方 DSH `0.3.0-rc.5` 的构建，**不是** DSH Desktop `0.4.0-rc.1` 的构建。
 
@@ -74,25 +74,25 @@
 
 按你的 DSH 版本选择对应的一组命令。
 
-**官方 `@deepseek-ai/dsh@0.3.0-rc.5` → 包 `dafeiyu-cinema@1.7.1-dsh0.3.0-rc.5`**（Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5)；分支 `compat/dsh-0.3.0-rc.5`）：
+**官方 `@deepseek-ai/dsh@0.3.0-rc.5` → 包 `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5`**（Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5)；分支 `compat/dsh-0.3.0-rc.5`）：
 
 ```powershell
-git clone --branch v1.7.1-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.2-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-生成 `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz`。
+生成 `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz`。
 
-**DSH Desktop `0.4.0-rc.1` 开发版构建 → 包 `dafeiyu-cinema@1.7.1`**（Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1)；分支 `main`）：
+**DSH Desktop `0.4.0-rc.1` 开发版构建 → 包 `dafeiyu-cinema@1.7.2`**（Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2)；分支 `main`）：
 
 ```powershell
-git clone --branch v1.7.1 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.2 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-生成 `dafeiyu-cinema-1.7.1.tgz`。
+生成 `dafeiyu-cinema-1.7.2.tgz`。
 
 在 DSH 插件管理中使用本地归档安装对应构建生成的 `.tgz`；也可以用本地目录安装，选择包含 `package.json` 的已检出仓库根目录，再启用「大肥鱼影院」。只安装一个构建。不要手动编辑 profile 的 `package.json` 或 `cordis.patch.yml`。
 
@@ -100,8 +100,8 @@ npm pack
 
 | 你的 DSH | 下载这个附件 |
 | --- | --- |
-| 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.1-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.1-dsh0.3.0-rc.5.tgz` |
-| DSH Desktop `0.4.0-rc.1` 开发版构建 | Release [`v1.7.1`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.1) → `dafeiyu-cinema-1.7.1.tgz` |
+| 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz` |
+| DSH Desktop `0.4.0-rc.1` 开发版构建 | Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2) → `dafeiyu-cinema-1.7.2.tgz` |
 
 在 DSH 插件管理中使用本地归档安装下载的 `.tgz`。
 
@@ -148,7 +148,7 @@ DSH `0.3.0-rc.4` 是旧版本：请使用单独的 Release `v1.6.0-dsh0.3.0-rc.4
 - `index.js`：注册 Host `webServer` 路由与生命周期。
 - `README.md`、`README.zh.md`、`README.ko.md`、`README.ru.md`、`README.es.md`：五种语言的说明，你正在看的是简体中文。
 - `docs/GUIDE*.md`：五种语言的简短用户指南，也是插件管理「概述」默认展示的文档。
-- `package.json`、`cordis.patch.yml`、`assets/deepseek-whale.png`（360×640 优化头像，约 228 KB）、`icon.svg`、`locale/*.json`（五种语言的插件管理标题、描述与详情入口）、`LICENSE`。
+- `package.json`、`cordis.patch.yml`、`assets/deepseek-whale.png`（360×640 优化后的首页插画，约 233 KB）、`icon.svg`、`locale/*.json`（五种语言的插件管理标题、描述与详情入口）、`LICENSE`。
 
 ## 验证摘要
 

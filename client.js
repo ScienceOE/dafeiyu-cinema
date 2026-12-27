@@ -533,7 +533,7 @@ window.__ModuleLoader__.load({
     function HeroArt() {
       return h('figure', { className: 'dfy-hero-art', 'aria-hidden': 'true' },
         h('div', { className: 'dfy-hero-portrait' },
-          h('img', { src: API_BASE + '/artwork?v=1.7.0', alt: '', draggable: false, decoding: 'async' })))
+          h('img', { src: API_BASE + '/artwork?v=1.7.2', alt: '', draggable: false, decoding: 'async' })))
     }
 
     function Svg({ size = 16, children }) {
