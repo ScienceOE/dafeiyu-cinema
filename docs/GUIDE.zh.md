@@ -6,7 +6,9 @@
 
 ## 开始观看
 
-1. 安装与你的 DSH 版本对应的 Release。`1.7.0` 主版本面向 DSH `0.4.x`，已在 Windows DSH Desktop `0.4.0-rc.1` 开发版构建 + Edge 上验收频道打开与实时画面、关闭当前／全部频道、完整释放私有浏览器、保活复用与冷重开；这不代表其余站点或全部功能都完成了逐项复测。官方 DSH `0.3.0-rc.5` 请安装独立的 `1.7.0-dsh0.3.0-rc.5` 兼容构建（npm `latest`）；主版本 `1.7.0` 是 npm `next`。DSH `0.3.0-rc.4` 保留自己的兼容版本，不要混装。
+1. 安装与你的 DSH 版本对应的构建（只装一个；完整命令见 README）：
+   - **DSH Desktop `0.4.0-rc.1` 开发版构建** → `dafeiyu-cinema@1.7.0`（npm `next`；GitHub Release `v1.7.0`）。
+   - **官方 `@deepseek-ai/dsh@0.3.0-rc.5`** → `dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5`（npm `latest`；GitHub Release `v1.7.0-dsh0.3.0-rc.5`）。
 2. 点击 DSH 左侧栏的 **大肥鱼影院**。
 3. 从八个频道里选一个，在面板内站点自己的页面上登录、搜索或浏览。每个频道有独立标签页；切换时已经打开的频道会保留。
 

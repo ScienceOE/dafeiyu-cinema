@@ -6,9 +6,16 @@
 
 一个开源的 DeepSeek Harness 侧栏观影插件。点 DSH 左侧栏的「大肥鱼影院」，从八个视频／直播站点里挑一个频道，就能在 DSH 主工作区里登录、搜索和看视频。
 
-> 当前版本 **1.7.0**（对应 DSH Desktop `0.4.0-rc.1` **开发版构建**），包名 **`dafeiyu-cinema`**，MIT 许可。不是 DeepSeek 官方插件，与各视频平台也没有官方关联。
+> 包名 **`dafeiyu-cinema`** · MIT 许可。不是 DeepSeek 官方插件，与各视频平台也没有官方关联。
 >
-> **DSH 版本对应**：`1.7.0` 主版本面向 DSH `0.4.x`，发布在 npm `next` 标签。官方 `@deepseek-ai/dsh@0.3.0-rc.5`（DSH 当前 npm `latest` 通道）请安装独立的 `dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5` 兼容构建，该构建是 npm `latest` 标签。请按自己的 DSH 版本选择对应发布，不要混装两个构建。
+> **先按你的 DSH 版本选构建：**
+>
+> | 你的 DSH | 安装这个包 | npm 标签 | GitHub Release |
+> | --- | --- | --- | --- |
+> | 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5` | `latest` | `v1.7.0-dsh0.3.0-rc.5` |
+> | DSH Desktop `0.4.0-rc.1` 开发版构建 | `dafeiyu-cinema@1.7.0` | `next` | `v1.7.0` |
+>
+> **两个构建只装一个。** 直接运行 `npm install dafeiyu-cinema` 会安装 npm `latest`，那是官方 DSH `0.3.0-rc.5` 的构建。DSH Desktop `0.4.0-rc.1` 请用 `dafeiyu-cinema@next`、`dafeiyu-cinema@1.7.0`，或 GitHub Release `v1.7.0`。
 >
 > **个人项目**：由作者独自开发和维护，不接受外部开发、维护、Pull Request、共同维护、代为维护或功能请求。GitHub Issues 和 Discussions 已关闭。你可以按 MIT 许可自行 Fork 使用，但上游不会合并外部修改。
 >
@@ -49,23 +56,54 @@
 
 ### 运行环境
 
-- `1.7.0` 主版本面向 Windows 开发，已于 2026-12-27 在 DSH Desktop `0.4.0-rc.1` 开发版构建上验证；`package.json` 的 `engines.dsh` 保持为 `^0.4.0-alpha.1`，接受 `0.4.0-rc.1` 和 `0.4.0`，但不接受所有后续 `0.4.x` 预发布版本，也不包括 `0.5.0`。
-- 官方 `@deepseek-ai/dsh@0.3.0-rc.5`（当前 npm `latest`）请使用独立的 `compat/dsh-0.3.0-rc.5` 分支与 `dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5`，该包标记为 npm `latest`；`compat/dsh-0.3.0-rc.4` 分支继续用于 DSH `0.3.0-rc.4`。请按自己的 DSH 版本选择对应 Release，不要混装。
-- 需要本机安装 Microsoft Edge 或 Google Chrome；没有公共 CDN、运行时 npm 依赖或安装脚本。macOS／Linux 没有逐一实机验证。
+- Windows。`1.7.0` 构建已于 2026-12-27 在 DSH Desktop `0.4.0-rc.1` 开发版构建上验证；`engines.dsh` 为 `^0.4.0-alpha.1`。
+- 本机需要安装 Microsoft Edge 或 Google Chrome；没有公共 CDN、运行时 npm 依赖或安装脚本。macOS、Linux 等其他桌面平台未逐一实机验证。
+
+### 从 npm 安装
+
+| 你的 DSH | 命令 | 安装结果 |
+| --- | --- | --- |
+| 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` 或 `npm install dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5` | `1.7.0-dsh0.3.0-rc.5` |
+| DSH Desktop `0.4.0-rc.1` 开发版构建 | `npm install dafeiyu-cinema@next` 或 `npm install dafeiyu-cinema@1.7.0` | `1.7.0` |
+
+直接运行 `npm install dafeiyu-cinema` 等同于 `@latest`：它会安装官方 DSH `0.3.0-rc.5` 的构建，**不是** DSH Desktop `0.4.0-rc.1` 的构建。
 
 ### 从 GitHub 源码安装
 
+按你的 DSH 版本选择对应的一组命令。
+
+**官方 `@deepseek-ai/dsh@0.3.0-rc.5` → 包 `dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5`**（Release [`v1.7.0-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.0-dsh0.3.0-rc.5)；分支 `compat/dsh-0.3.0-rc.5`）：
+
 ```powershell
-git clone https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.0-dsh0.3.0-rc.5 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-在 DSH 的插件管理界面使用本地目录安装功能，选择包含 `package.json` 的仓库根目录，然后启用「大肥鱼影院」。也可以安装生成的 `.tgz`。不要手动编辑 profile 的 `package.json` 或 `cordis.patch.yml`。
+生成 `dafeiyu-cinema-1.7.0-dsh0.3.0-rc.5.tgz`。
 
-### npm
+**DSH Desktop `0.4.0-rc.1` 开发版构建 → 包 `dafeiyu-cinema@1.7.0`**（Release [`v1.7.0`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.0)；分支 `main`）：
 
-包名为 **`dafeiyu-cinema`**。`1.7.0` 主版本面向 DSH `0.4.x`，发布在 npm `next` 标签：可运行 `npm install dafeiyu-cinema@next` 或 `npm install dafeiyu-cinema@1.7.0`。官方 DSH `0.3.0-rc.5` 的 npm `latest` 标签指向独立的 `1.7.0-dsh0.3.0-rc.5` 兼容构建。**npm 包页面列出实际可用的版本**。1.7.0 的 GitHub Release 包含完整的五语说明。
+```powershell
+git clone --branch v1.7.0 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+cd dafeiyu-cinema
+npm pack
+```
+
+生成 `dafeiyu-cinema-1.7.0.tgz`。
+
+在 DSH 插件管理中使用本地归档安装对应构建生成的 `.tgz`；也可以用本地目录安装，选择包含 `package.json` 的已检出仓库根目录，再启用「大肥鱼影院」。只安装一个构建。不要手动编辑 profile 的 `package.json` 或 `cordis.patch.yml`。
+
+### 从 GitHub Release 安装
+
+| 你的 DSH | 下载这个附件 |
+| --- | --- |
+| 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.0-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.0-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.0-dsh0.3.0-rc.5.tgz` |
+| DSH Desktop `0.4.0-rc.1` 开发版构建 | Release [`v1.7.0`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.0) → `dafeiyu-cinema-1.7.0.tgz` |
+
+在 DSH 插件管理中使用本地归档安装下载的 `.tgz`。
+
+DSH `0.3.0-rc.4` 是旧版本：请使用单独的 Release `v1.6.0-dsh0.3.0-rc.4` 与分支 `compat/dsh-0.3.0-rc.4`。
 
 升级或切换 Host 代码后，应重新加载插件并核对实际运行的浏览器。DSH 可能缓存已加载的 CommonJS 模块；本版使用版本化文件名的 Host（`host-1.7.0.cjs`）。
 
