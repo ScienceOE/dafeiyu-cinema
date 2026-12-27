@@ -6,7 +6,7 @@
 
 ## 开始观看
 
-1. 安装与你的 DSH 版本对应的 Release。`1.7.0` 主版本已在 Windows Desktop `0.4.0-rc.1` + Edge 上验收频道打开与实时画面、关闭当前／全部频道、完整释放私有浏览器、保活复用与冷重开；这不代表其余站点或全部功能都完成了逐项复测。DSH `0.3.0-rc.4` 另有兼容版本，不要混装。
+1. 安装与你的 DSH 版本对应的 Release。本兼容构建面向官方 `@deepseek-ai/dsh@0.3.0-rc.5`，已在其隔离 Web UI 中验收安装、八频道影院首页、频道打开、本地化错误／重试界面、关闭当前频道、关闭全部频道的确认与取消、私有浏览器释放和冷重开。该次运行中外部站点未取得画面，因此未确认 DSH `0.3.0-rc.5` 上的实时视频播放。主版本 `1.7.0` 面向 DSH `0.4.x`，在 DSH Desktop `0.4.0-rc.1` 开发版构建上测试。不要混装两个构建。
 2. 点击 DSH 左侧栏的 **大肥鱼影院**。
 3. 从八个频道里选一个，在面板内站点自己的页面上登录、搜索或浏览。每个频道有独立标签页；切换时已经打开的频道会保留。
 
@@ -37,6 +37,6 @@
 
 ## 更多内容
 
-[English README](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.md) · [完整中文说明](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.zh.md) · [한국어 안내](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.ko.md) · [Документация](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.ru.md) · [Guía en español](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.es.md)
+[English README](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.md) · [完整中文说明](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.zh.md) · [한국어 안내](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.ko.md) · [Документация](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.ru.md) · [Guía en español](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.es.md)
 
 完整说明包含全部频道、隐私细节、文件结构、验证记录和已知限制。

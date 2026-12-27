@@ -6,7 +6,7 @@ Dafeiyu Cinema es un plugin personal de afición para DeepSeek Harness. No es un
 
 ## Empezar a ver
 
-1. Instala el Release que coincida con tu versión de DSH. La compilación principal `1.7.0` superó la aceptación en Windows Desktop `0.4.0-rc.1` + Edge: apertura de canales y fotogramas en vivo, cierre del canal actual y de todos los canales, liberación completa del navegador privado, reutilización de la página tibia y relanzamiento en frío. Esto no supone una repetición completa de las pruebas de otros sitios ni de todas las funciones. DSH `0.3.0-rc.4` tiene un Release de compatibilidad independiente. No instales ambas compilaciones a la vez.
+1. Instala el Release que coincida con tu versión de DSH. Esta compilación de compatibilidad es para el paquete oficial `@deepseek-ai/dsh@0.3.0-rc.5` y se verificó en su interfaz Web aislada: instalación, inicio del cine con ocho canales, apertura de canales, vista localizada de error/reintento, cierre del canal actual, confirmación y cancelación de Cerrar todos los canales, liberación del navegador privado y relanzamiento en frío. En esa ejecución los sitios externos no proporcionaron fotogramas, por lo que no se confirmó la reproducción de vídeo en directo en DSH `0.3.0-rc.5`. La compilación principal `1.7.0` es para DSH `0.4.x` y se probó en la compilación de desarrollo de DSH Desktop `0.4.0-rc.1`. No instales ambas compilaciones a la vez.
 2. Haz clic en **Dafeiyu Cinema** en la barra lateral de DSH.
 3. Elige uno de los ocho canales e inicia sesión, busca o navega en la página propia de ese sitio dentro del panel. Cada canal tiene su propia pestaña; los canales abiertos siguen cargados al cambiar de uno a otro.
 
@@ -37,6 +37,6 @@ El mínimo se aplica a las cookies que gestiona este plugin. Web Storage, Servic
 
 ## Más información
 
-[English README](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.md) · [简体中文说明](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.zh.md) · [한국어 안내](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.ko.md) · [Документация](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.ru.md) · [Guía en español](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.es.md)
+[English README](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.md) · [简体中文说明](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.zh.md) · [한국어 안내](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.ko.md) · [Документация](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.ru.md) · [Guía en español](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.es.md)
 
 La documentación completa enumera todos los canales, los detalles de privacidad, la estructura de archivos, la evidencia de verificación y los límites conocidos.

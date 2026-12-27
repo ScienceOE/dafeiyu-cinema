@@ -6,7 +6,9 @@
 
 一个开源的 DeepSeek Harness 侧栏观影插件。点 DSH 左侧栏的「大肥鱼影院」，从八个视频／直播站点里挑一个频道，就能在 DSH 主工作区里登录、搜索和看视频。
 
-> 当前版本 **1.7.0**，包名 **`dafeiyu-cinema`**，MIT 许可。不是 DeepSeek 官方插件，与各视频平台也没有官方关联。
+> 当前为 **DSH `0.3.0-rc.5` 兼容构建**：包版本 **`1.7.0-dsh0.3.0-rc.5`**，包名 **`dafeiyu-cinema`**，MIT 许可。不是 DeepSeek 官方插件，与各视频平台也没有官方关联。
+>
+> **仅适用于 DSH `0.3.0-rc.5`。** 功能与运行代码和主版本 1.7.0 相同，本分支只调整包版本、`engines.dsh` 和分支说明。主版本 `1.7.0` 面向 DSH `0.4.x`，并已在 DSH Desktop `0.4.0-rc.1` 开发版构建上验证。请按自己的 DSH 版本选择对应 Release，不要混装。
 >
 > **个人项目**：由作者独自开发和维护，不接受外部开发、维护、Pull Request、共同维护、代为维护或功能请求。GitHub Issues 和 Discussions 已关闭。你可以按 MIT 许可自行 Fork 使用，但上游不会合并外部修改。
 >
@@ -47,14 +49,14 @@
 
 ### 运行环境
 
-- `1.7.0` 主版本面向 Windows 开发，已于 2026-12-27 在 DSH Desktop `0.4.0-rc.1` 上验证；`package.json` 的 `engines.dsh` 保持为 `^0.4.0-alpha.1`，接受 `0.4.0-rc.1` 和 `0.4.0`，但不接受所有后续 `0.4.x` 预发布版本，也不包括 `0.5.0`。
-- 另提供独立的 `compat/dsh-0.3.0-rc.4` 兼容分支，适用于官方 `@deepseek-ai/dsh@0.3.0-rc.4`（当时 npm `latest` 指向的候选版本），其 `engines.dsh` 为 `^0.3.0-rc.4`。请按自己的 DSH 版本选择对应 Release，不要混装。
+- 本兼容构建面向 Windows 开发，已于 2026-12-27 在 Windows + Edge 环境中通过官方 `@deepseek-ai/dsh@0.3.0-rc.5` 的 CLI Web profile 验证；`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.5`。
+- 主版本 `1.7.0` 面向 DSH `0.4.x`，已在 DSH Desktop `0.4.0-rc.1` 开发版构建上验证，不适用于 DSH `0.3.0-rc.5`。另保留 `compat/dsh-0.3.0-rc.4` 兼容分支用于 DSH `0.3.0-rc.4`。请按自己的 DSH 版本选择对应 Release，不要混装。
 - 需要本机安装 Microsoft Edge 或 Google Chrome；没有公共 CDN、运行时 npm 依赖或安装脚本。macOS／Linux 没有逐一实机验证。
 
 ### 从 GitHub 源码安装
 
 ```powershell
-git clone https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone -b compat/dsh-0.3.0-rc.5 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
@@ -63,7 +65,7 @@ npm pack
 
 ### npm
 
-包名为 **`dafeiyu-cinema`**。可运行 `npm install dafeiyu-cinema@1.7.0` 安装当前版本；**npm 包页面列出实际可用的版本**。1.7.0 的 GitHub Release 包含完整的五语说明。
+包名为 **`dafeiyu-cinema`**。本兼容构建发布为 **`dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5`**，并作为 npm `latest` 标签，对齐 DSH 官方 npm `latest` 通道。可运行 `npm install dafeiyu-cinema@1.7.0-dsh0.3.0-rc.5`，在 DSH `0.3.0-rc.5` 上也可运行 `npm install dafeiyu-cinema`；**npm 包页面列出实际可用的版本**。面向 DSH `0.4.x` 的主版本 `1.7.0` 位于 `next` 标签。不要混装两个构建。
 
 升级或切换 Host 代码后，应重新加载插件并核对实际运行的浏览器。DSH 可能缓存已加载的 CommonJS 模块；本版使用版本化文件名的 Host（`host-1.7.0.cjs`）。
 
@@ -112,8 +114,8 @@ npm pack
 
 开发与验证使用临时资料目录、自有回环测试页和**合成 Cookie**，不使用真实账号的 Cookie 或凭据。以下是人工整理的摘要，不是随包提供的完整测试套件。
 
-- **1.7.0 内存生命周期与事件收敛**：真实 DSH Desktop `0.4.0-rc.1` + Edge 验收覆盖频道打开与实时画面、关闭当前／全部频道及确认／取消、私有浏览器完整释放并回到 0 个进程、保活窗口内复用原页面、休眠后冷重开，以及从工具栏关闭最后一个频道。隔离真实 Edge 测试覆盖合成 Cookie 的最终快照与重开恢复、使用加速计时的 15 分钟空闲回收路径、显式关闭／重开／全部关闭、导航错误分类、没有启用 Runtime 事件时的 `Runtime.evaluate`，以及按需 Network 监听。在合成的后台高噪声基准中，CDP 事件减少约 97.6%，Host CPU 减少约 88%；未测到前台帧间隔有明确改善。未重新逐项验收长时间多站点压力、八站全部输入／音频回归或真实账号在服务端的会话保持。
-- **DSH `0.4.0-rc.1` 兼容性（2026-12-27）**：未修改代码或重发安装包的 `1.6.0` 已确认在作者验证的 Windows + Edge 环境中兼容 DSH Desktop `0.4.0-rc.1` 更新。运行时检查确认插件已启用且状态为 active；真实窗口的冒烟测试打开了展示八个频道的影院首页，并打开哔哩哔哩频道，真实页面正常显示且画面实时更新。本次在 `rc.1` 上只做了这项冒烟验证，没有逐项复测其余站点、输入、音频、视频播放、登录保留或错误恢复。
+- **DSH `0.3.0-rc.5` 兼容性（2026-12-27）**：在隔离的 `DSH_HOME` 中用 pnpm 11.28.5 安装官方 `@deepseek-ai/dsh@0.3.0-rc.5`，再通过 `dsh plugin --profile web add` 安装 `dafeiyu-cinema-1.7.0-dsh0.3.0-rc.5.tgz`；DSH 解析出的包满足 `engines.dsh: ^0.3.0-rc.5`。真实 Edge 中的 DSH Web UI 显示了本地化影院侧栏、中文首页、全部八个频道标签与卡片、本地化错误／重试界面、关闭当前频道、关闭全部频道的确认与取消、私有浏览器完整释放且 Edge 进程归零与 PID 文件删除，以及全部关闭后的冷重开。本次运行中外部站点未取得画面：哔哩哔哩、腾讯视频超时，快手返回 `ERR_CONTENT_LENGTH_MISMATCH`，TikTok 仍在连接。因此在 DSH `0.3.0-rc.5` 上的实时画面和视频播放仍未确认；本次未复测输入、音频、登录保留或其他浏览器、系统。
+- **1.7.0 内存生命周期与事件收敛（共享运行时代码基线）**：真实 DSH Desktop `0.4.0-rc.1` 开发版构建 + Edge 验收覆盖频道打开与实时画面、关闭当前／全部频道及确认／取消、私有浏览器完整释放并回到 0 个进程、保活窗口内复用原页面、休眠后冷重开，以及从工具栏关闭最后一个频道。隔离真实 Edge 测试覆盖合成 Cookie 的最终快照与重开恢复、使用加速计时的 15 分钟空闲回收路径、显式关闭／重开／全部关闭、导航错误分类、没有启用 Runtime 事件时的 `Runtime.evaluate`，以及按需 Network 监听。在合成的后台高噪声基准中，CDP 事件减少约 97.6%，Host CPU 减少约 88%；未测到前台帧间隔有明确改善。未重新逐项验收长时间多站点压力、八站全部输入／音频回归或真实账号在服务端的会话保持。这些主分支结果确认共享代码基线，不代表在 DSH `0.3.0-rc.5` 上逐项重跑。
 - **1.5.2 多语言**：英语、简体中文、韩语、俄语和西班牙语界面字典键集一致，语言切换与插件详情文档在隔离 DSH 环境中验证；英语已设为 GitHub 仓库首页。
 - **1.6.0 的 Cookie、媒体与浏览器修复**：在隔离真实 Edge 中，合成的 1 小时非 session Cookie 被延长到 6 天保底期一次，后续快照没有重复写入，重启后从 DPAPI 备份恢复了更晚的到期时间。离开频道会挂起运行中的 WebAudio，暂停正在播放的 DOM 音频及未挂载的 `new Audio()`，原本由用户暂停的媒体保持不变；切回只恢复插件暂停的对象。受信任的 `target="_blank"` 点击触发了站点监听器并在当前面板频道打开。UA、`Sec-CH-UA` 请求头与 `navigator.userAgentData` 在 Chrome 159 上互相一致且没有 Edge 品牌。给重试注入 CDP 超时后，卡死的浏览器被替换，约 3.3 秒得到 ready 的新标签页。重连进程测试确认了正常退出状态更新、命令行归属校验，以及不会向不匹配的进程发送信号。后续检查覆盖了非 ASCII 资料路径、按完整路径而非前缀判断归属、站点后注册的窗口级取消、缺少同名上下文的命名目标折叠、页面之后显式暂停／挂起会撤销自动恢复资格，以及重试后 activation 仍单调递增，使旧暂停无法停掉替换后的新标签页。
 - **1.5.0 新增频道**：八个频道定义、五语字典和 Host 合法频道检查通过。隔离真实 Edge 打开原四个站点（哔哩哔哩、抖音、腾讯视频、快手）均到达 ready 并收到有效 `1280×760` JPEG；四个新站点在开发网络下的实测结果为：Twitch、YouTube 出现连接超时或重置；TikTok 连接被重置；Netflix 返回 “Not Available” 区域页（无标题、无视频），因此没有把新站点标记为播放已验证。

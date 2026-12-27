@@ -6,7 +6,7 @@ Dafeiyu Cinema는 DeepSeek Harness용 개인 취미 플러그인입니다. 공�
 
 ## 시청 시작하기
 
-1. 사용 중인 DSH 버전에 맞는 릴리스를 설치하세요. `1.7.0` 기본 빌드는 Windows Desktop `0.4.0-rc.1` + Edge에서 채널 열기와 실시간 화면, 현재/전체 채널 닫기, 비공개 브라우저 전체 해제, 따뜻한 재사용과 콜드 재시작을 인수 검증했습니다. 이는 다른 사이트나 모든 기능을 항목별로 다시 테스트했다는 의미가 아닙니다. DSH `0.3.0-rc.4`에는 별도의 호환 릴리스가 있습니다. 두 빌드를 함께 설치하지 마세요.
+1. 사용 중인 DSH 버전에 맞는 릴리스를 설치하세요. 이 호환 빌드는 공식 `@deepseek-ai/dsh@0.3.0-rc.5`용이며 격리된 Web UI에서 설치, 8개 채널 영화관 홈, 채널 열기, 현지화된 오류/재시도 화면, 현재 채널 닫기, 모든 채널 닫기의 확인과 취소, 비공개 브라우저 해제와 콜드 재시작을 검증했습니다. 해당 실행에서 외부 사이트는 화면을 제공하지 않아 DSH `0.3.0-rc.5`의 실시간 동영상 재생은 확인되지 않았습니다. main `1.7.0` 빌드는 DSH `0.4.x`용이며 DSH Desktop `0.4.0-rc.1` 개발 빌드에서 테스트했습니다. 두 빌드를 함께 설치하지 마세요.
 2. DSH 사이드바에서 **Dafeiyu Cinema**를 클릭하세요.
 3. 8개 채널 중 하나를 선택하고 패널 안의 해당 사이트 자체 페이지에서 로그인하거나 검색하거나 둘러보세요. 각 채널에는 자체 탭이 있으며, 열린 채널은 전환하는 동안에도 계속 로드된 상태로 유지됩니다.
 
@@ -37,6 +37,6 @@ Dafeiyu Cinema는 DeepSeek Harness용 개인 취미 플러그인입니다. 공�
 
 ## 자세한 정보
 
-[English README](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.md) · [简体中文说明](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.zh.md) · [한국어 안내](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.ko.md) · [Документация](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.ru.md) · [Guía en español](https://github.com/ScienceOE/dafeiyu-cinema/blob/main/README.es.md)
+[English README](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.md) · [简体中文说明](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.zh.md) · [한국어 안내](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.ko.md) · [Документация](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.ru.md) · [Guía en español](https://github.com/ScienceOE/dafeiyu-cinema/blob/compat/dsh-0.3.0-rc.5/README.es.md)
 
 전체 문서에는 모든 채널, 개인정보 보호 세부 정보, 파일 구성, 검증 근거 및 알려진 한계가 나열되어 있습니다.

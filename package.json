@@ -1,6 +1,6 @@
 {
   "name": "dafeiyu-cinema",
-  "version": "1.7.0",
+  "version": "1.7.0-dsh0.3.0-rc.5",
   "description": "Dafeiyu Cinema: eight video and live-streaming sites in a DSH sidebar panel.",
   "type": "module",
   "license": "MIT",
@@ -17,7 +17,7 @@
   },
   "homepage": "https://github.com/ScienceOE/dafeiyu-cinema#readme",
   "engines": {
-    "dsh": "^0.4.0-alpha.1"
+    "dsh": "^0.3.0-rc.5"
   },
   "exports": {
     ".": "./index.js",
