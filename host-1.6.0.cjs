@@ -40,6 +40,10 @@ const NAVIGATION_LOW_LATENCY_MS = 1400
 // Screencast is still JPEG; 95 is a high-fidelity transport, not native vector text.
 const FRAME_JPEG_QUALITY = 95
 const MAX_BODY = 96 * 1024
+// Inactive channels keep their page warm for a short return window, then the
+// Host releases them without touching the persistent browser profile or vault.
+const IDLE_TAB_TTL_MS = 15 * 60 * 1000
+const IDLE_TAB_SWEEP_MS = 30 * 1000
 const HOME = Object.freeze({
   bilibili: 'https://www.bilibili.com/',
   douyin: 'https://www.douyin.com/',
@@ -947,6 +951,13 @@ class CinemaHost {
     this.disposal = undefined
     this.starting = undefined
     this.disposed = false
+    const idleTtl = Number(options.idleTabTtlMs)
+    const idleSweep = Number(options.idleSweepMs)
+    this.idleTabTtlMs = Number.isFinite(idleTtl) && idleTtl > 0 ? idleTtl : IDLE_TAB_TTL_MS
+    this.idleSweepMs = Number.isFinite(idleSweep) && idleSweep > 0 ? idleSweep : IDLE_TAB_SWEEP_MS
+    this.idleSweep = undefined
+    this.lifecycleTail = Promise.resolve()
+    this.releasing = undefined
     this.lastSnapshotAt = 0
     this.snapshotting = undefined
     this.heartbeat = undefined
@@ -962,6 +973,10 @@ class CinemaHost {
     process.once('exit', this.exitHook)
     this.heartbeat = setInterval(() => this.pingSubscribers(), 12000); this.heartbeat.unref?.()
     this.vaultTimer = setInterval(() => { if (this.cdp) void this.snapshotVault().catch(() => {}) }, 5000); this.vaultTimer.unref?.()
+    this.idleSweep = setInterval(() => {
+      void this.reclaimIdleTabs().catch(error => this.logger.warn('Dafeiyu Cinema: idle tab cleanup failed: ' + error.message))
+    }, this.idleSweepMs)
+    this.idleSweep.unref?.()
   }
 
   get profileDirectory() {
@@ -1080,6 +1095,16 @@ class CinemaHost {
         cdp.close()
         throw Object.assign(new Error('Cinema host is disposed'), { code: 'host-disposed' })
       }
+      // A fresh launch opens one startup page from the command line. Channels
+      // create their own targets, so that initial blank page is never useful.
+      try {
+        const targets = await cdp.send('Target.getTargets', {}, undefined, 4000)
+        for (const target of targets?.targetInfos || []) {
+          if (target.type === 'page' && target.url === 'about:blank') {
+            await cdp.send('Target.closeTarget', { targetId: target.targetId }, undefined, 4000).catch(() => {})
+          }
+        }
+      } catch {}
       try { fs.writeFileSync(pidFile, String(child.pid), { mode: 0o600 }) } catch {}
       return cdp
     } catch (error) {
@@ -1179,6 +1204,7 @@ class CinemaHost {
 
   handleBrowserExit(child, code, signal, quiet = false) {
     if (this.child !== child) return
+    const intentional = Boolean(this.releasing)
     if (child.adopted) child.markExited(code ?? -1)
     this.child = undefined
     const old = this.cdp
@@ -1207,7 +1233,7 @@ class CinemaHost {
     }
     this.tabs.clear()
     if (this.pidFile) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
-    if (!this.disposed && !quiet) this.logger.warn('Dafeiyu Cinema: persistent browser stopped unexpectedly')
+    if (!this.disposed && !quiet && !intentional) this.logger.warn('Dafeiyu Cinema: persistent browser stopped unexpectedly')
   }
 
   onCdpEvent(message) {
@@ -1399,6 +1425,18 @@ class CinemaHost {
     return tracked
   }
 
+  /**
+   * Serialize browser creation, explicit release, and idle release. Input and
+   * media commands stay outside this gate so they never delay teardown.
+   */
+  runBrowserLifecycle(task) {
+    const previous = this.lifecycleTail || Promise.resolve()
+    let release
+    const gate = new Promise(resolve => { release = resolve })
+    this.lifecycleTail = gate
+    return previous.catch(() => {}).then(task).finally(release)
+  }
+
   nextActivation(platform) {
     const next = (this.activations.get(platform) || 0) + 1
     this.activations.set(platform, next)
@@ -1407,18 +1445,19 @@ class CinemaHost {
 
   async open(platform, viewport) {
     if (!validPlatform(platform)) throw Object.assign(new Error('Unknown channel'), { status: 400 })
-    return this.runPlatformOp(platform, async () => {
+    return this.runPlatformOp(platform, () => this.runBrowserLifecycle(async () => {
       await this.ensureBrowser()
       if (this.disposed) throw new Error('Cinema host is disposed')
       let tab = this.tabs.get(platform)
       if (!tab) tab = await this.createTab(platform, viewport)
       else {
         tab.activation = this.nextActivation(platform)
+        tab.idleSince = Date.now()
         if (viewport) await this.resize(tab, viewport)
         await this.resumeTab(tab)
       }
       return this.publicState(tab)
-    })
+    }))
   }
 
   async createTab(platform, viewport) {
@@ -1432,7 +1471,7 @@ class CinemaHost {
       error: undefined, history: [], historyIndex: -1, mainFrameId: undefined, mainDocumentRequest: undefined, firstHttpSeen: false,
       viewport: safeViewport, subscribers: new Set(), frame: undefined, frameSeq: 0, screencasting: false, castWanted: false, castPending: undefined,
       lowLatencyUntil: Date.now() + NAVIGATION_LOW_LATENCY_MS, lastRawFrameAt: 0,
-      removed: false, lastState: '', activation: this.nextActivation(platform),
+      removed: false, lastState: '', activation: this.nextActivation(platform), idleSince: Date.now(),
     }
     this.tabs.set(platform, tab)
     const timeout = setTimeout(() => { if (tab.status !== 'ready' && tab.status !== 'error' && !tab.removed) this.failTab(tab, { code: 'timeout' }) }, 35000)
@@ -1645,13 +1684,17 @@ class CinemaHost {
     }
     res.on('drain', onDrain)
     tab.subscribers.add(subscriber)
+    tab.idleSince = undefined
     const cleanup = () => {
       if (subscriber.closed) return
       subscriber.closed = true; tab.subscribers.delete(subscriber)
       res.off?.('drain', onDrain)
       subscriber.pendingState = undefined
       subscriber.pendingFrame = undefined
-      if (!tab.subscribers.size && !tab.removed) void this.pauseTab(tab, { ifIdle: true, activation: tab.activation }).catch(() => {})
+      if (!tab.subscribers.size && !tab.removed) {
+        tab.idleSince = Date.now()
+        void this.pauseTab(tab, { ifIdle: true, activation: tab.activation }).catch(() => {})
+      }
     }
     res.on('close', cleanup); res.on('error', cleanup)
     this.queueSubscriberState(subscriber, JSON.stringify({ type: 'state', state: this.publicState(tab) }))
@@ -1708,7 +1751,7 @@ class CinemaHost {
   }
 
   async retry(platform, viewport) {
-    return this.runPlatformOp(platform, async () => {
+    return this.runPlatformOp(platform, () => this.runBrowserLifecycle(async () => {
       if (this.disposed) throw new Error('Cinema host is disposed')
       const old = this.tabs.get(platform)
       try {
@@ -1724,7 +1767,7 @@ class CinemaHost {
         if (this.disposed) throw new Error('Cinema host is disposed')
         return this.publicState(await this.createTab(platform, viewport))
       }
-    })
+    }))
   }
 
   async retainObservedCookies(cdp, cookies, now) {
@@ -1736,33 +1779,200 @@ class CinemaHost {
     return [...observed.values()]
   }
 
-  async snapshotVault() {
-    if (!this.cdp || this.disposed && !this._finalSnapshot) return
+  async captureVaultSnapshot() {
+    const cdp = this.cdp
+    if (!cdp) return false
+    try {
+      let recovered = false
+      if (this.vault.loadFailed) recovered = await this.vault.read()
+      if (this.vault.loadFailed) return false
+      // A late successful read (or a previous restore failure) must place
+      // the recovered cookies back into the running browser before taking a
+      // new snapshot. Otherwise an empty/new browser cookie set would
+      // overwrite the just-recovered login backup.
+      if (recovered || this.restoreError) {
+        if (!(await this.restoreVaultIntoBrowser(cdp))) return false
+      }
+      if (this.restoreError) return false
+      const result = await cdp.send('Storage.getCookies', {}, undefined, 8000)
+      if (!Array.isArray(result?.cookies)) throw new Error('Cookie snapshot was not an array')
+      const now = Date.now()
+      const cookies = await this.retainObservedCookies(cdp, result.cookies, now)
+      await this.vault.update(cookies, now)
+      this.lastSnapshotAt = Date.now()
+      return true
+    } catch (error) {
+      this.vault.lastError = 'Sign-in backup could not be refreshed.'
+      this.logger.warn('Dafeiyu Cinema: cookie backup failed: ' + error.message)
+      return false
+    }
+  }
+
+  async snapshotVault({ final = false } = {}) {
+    if (!this.cdp || this.releasing || this.disposed && !final) return false
     if (this.snapshotting) return this.snapshotting
-    this.snapshotting = (async () => {
-      try {
-        let recovered = false
-        if (this.vault.loadFailed) recovered = await this.vault.read()
-        if (this.vault.loadFailed) return
-        const cdp = this.cdp
-        if (!cdp) return
-        // A late successful read (or a previous restore failure) must place
-        // the recovered cookies back into the running browser before taking a
-        // new snapshot. Otherwise an empty/new browser cookie set would
-        // overwrite the just-recovered login backup.
-        if (recovered || this.restoreError) {
-          if (!(await this.restoreVaultIntoBrowser(cdp))) return
-        }
-        const result = await cdp.send('Storage.getCookies', {}, undefined, 8000)
-        if (Array.isArray(result.cookies)) {
-          const now = Date.now()
-          const cookies = await this.retainObservedCookies(cdp, result.cookies, now)
-          await this.vault.update(cookies, now)
-        }
-        this.lastSnapshotAt = Date.now()
-      } catch (error) { this.vault.lastError = 'Sign-in backup could not be refreshed.'; this.logger.warn('Dafeiyu Cinema: cookie backup failed: ' + error.message) }
-    })().finally(() => { this.snapshotting = undefined })
+    this.snapshotting = this.captureVaultSnapshot().finally(() => { this.snapshotting = undefined })
     return this.snapshotting
+  }
+
+  async finalizeVaultSnapshot() {
+    if (!this.cdp) return true
+    while (this.snapshotting) await this.snapshotting.catch(() => {})
+    if (!this.cdp) return true
+    return this.snapshotVault({ final: true })
+  }
+
+  lifecycleResult(closed = []) {
+    return { ok: true, closed, running: Boolean(this.cdp), openPlatforms: [...this.tabs.keys()] }
+  }
+
+  /**
+   * Close the private browser without disposing the Host. The cookie vault and
+   * timers stay alive so a later open can lazily create a new browser.
+   * Caller must hold the browser lifecycle gate.
+   */
+  async releaseBrowserLocked({ finalSnapshot = true, requireSnapshot = false } = {}) {
+    let snapshotSaved = true
+    if (this.starting) {
+      if (this.child) await stopBrowserProcess(this.child, 500)
+      await this.starting.catch(() => {})
+    }
+    if (finalSnapshot) {
+      if (!this.vaultReady) this.vaultReady = this.vault.read().catch(() => false)
+      await this.vaultReady.catch(() => {})
+      snapshotSaved = await this.finalizeVaultSnapshot()
+      if (!snapshotSaved && requireSnapshot) {
+        throw Object.assign(new Error('The sign-in backup could not be refreshed before releasing the cinema browser'), {
+          code: 'final-snapshot-failed', status: 503,
+        })
+      }
+    }
+    this.releasing = 'release'
+    const cdp = this.cdp
+    const child = this.child
+    try {
+      for (const tab of this.tabs.values()) {
+        clearTimeout(tab.timeout); clearTimeout(tab.frameTimer); tab.removed = true
+        tab.frameTimer = undefined; tab.pendingFrameAck = undefined
+        for (const subscriber of tab.subscribers) {
+          subscriber.closed = true
+          subscriber.pendingState = undefined
+          subscriber.pendingFrame = undefined
+          try { subscriber.res.end() } catch {}
+        }
+        tab.subscribers.clear()
+      }
+      this.tabs.clear()
+      try { if (cdp) await cdp.send('Browser.close', {}, undefined, 3500) } catch {}
+      for (let i = 0; browserProcessAlive(child) && i < 25; i++) await sleep(80)
+      if (child) await stopBrowserProcess(child, 1000)
+      if (this.snapshotting) await this.snapshotting.catch(() => {})
+    } finally {
+      try { cdp?.close() } catch {}
+      this.cdp = undefined
+      this.child = undefined
+      this.browserInfo = undefined
+      this.engine = undefined
+      this.userAgent = undefined
+      this.userAgentMetadata = undefined
+      this.navigatorPlatform = undefined
+      this.restoreError = undefined
+      this.restoreMode = undefined
+      if (this.pidFile) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
+      this.releasing = undefined
+    }
+    return { snapshotSaved, ...this.lifecycleResult() }
+  }
+
+  async closePlatform(platform) {
+    if (!validPlatform(platform)) throw Object.assign(new Error('Unknown channel'), { status: 400 })
+    return this.runPlatformOp(platform, () => this.runBrowserLifecycle(async () => {
+      const tab = this.tabs.get(platform)
+      if (!tab || tab.removed) return this.lifecycleResult([])
+      const originallyOpen = [...this.tabs.keys()]
+      if (this.tabs.size === 1) {
+        await this.releaseBrowserLocked({ requireSnapshot: true })
+      } else {
+        try {
+          await this.closeTab(tab)
+        } catch (error) {
+          if (!isBrowserControlError(error)) throw error
+          // closeTab removes its bookkeeping before asking Chromium. If that
+          // control channel timed out, the target may still be alive but can
+          // no longer be addressed through tabs. Tear down the private browser
+          // instead of leaving an unreachable page behind.
+          this.logger.warn('Dafeiyu Cinema: explicit close lost browser control; releasing the private browser')
+          const released = await this.releaseBrowserLocked({ finalSnapshot: true, requireSnapshot: false })
+          if (!released.snapshotSaved) {
+            throw Object.assign(new Error('The cinema browser was closed after losing control, but the final sign-in snapshot could not be confirmed'), {
+              code: 'final-snapshot-failed', status: 503, released: true,
+            })
+          }
+          return this.lifecycleResult(originallyOpen)
+        }
+      }
+      return this.lifecycleResult([platform])
+    }))
+  }
+
+  async closeAllPlatforms() {
+    return this.runBrowserLifecycle(async () => {
+      const closed = [...this.tabs.keys()]
+      if (this.cdp || this.child || closed.length) await this.releaseBrowserLocked({ requireSnapshot: true })
+      return this.lifecycleResult(closed)
+    })
+  }
+
+  /**
+   * Idle pages are unreachable viewers: only tabs with no SSE subscriber for
+   * the full TTL are eligible. A foreground or paused-but-visible channel is
+   * never reclaimed by this timer.
+   */
+  async reclaimIdleTabs(now = Date.now()) {
+    if (this.disposed) return this.lifecycleResult([])
+    const checkNow = Math.max(Number.isFinite(Number(now)) ? Number(now) : Date.now(), Date.now())
+    const candidate = [...this.tabs.values()].some(tab => !tab.removed && tab.subscribers.size === 0
+      && Number.isFinite(tab.idleSince) && checkNow - tab.idleSince >= this.idleTabTtlMs)
+    if (!candidate) return this.lifecycleResult([])
+    return this.runBrowserLifecycle(async () => {
+      if (this.disposed) return this.lifecycleResult([])
+      const expired = [...this.tabs.values()].filter(tab => !tab.removed && tab.subscribers.size === 0
+        && Number.isFinite(tab.idleSince) && checkNow - tab.idleSince >= this.idleTabTtlMs)
+      if (!expired.length) return this.lifecycleResult([])
+      if (expired.length === this.tabs.size) {
+        try {
+          await this.releaseBrowserLocked({ requireSnapshot: true })
+        } catch (error) {
+          if (error?.code === 'final-snapshot-failed') {
+            this.logger.warn('Dafeiyu Cinema: idle release postponed because the final cookie snapshot failed')
+            return this.lifecycleResult([])
+          }
+          throw error
+        }
+        return this.lifecycleResult(expired.map(tab => tab.platform))
+      }
+      const closed = []
+      const originallyOpen = [...this.tabs.keys()]
+      let controlFailure = false
+      for (const tab of expired) {
+        if (tab.removed || tab.subscribers.size) continue
+        try { await this.closeTab(tab); closed.push(tab.platform) }
+        catch (error) {
+          if (isBrowserControlError(error)) { controlFailure = true; break }
+          this.logger.warn('Dafeiyu Cinema: idle tab could not be closed: ' + error.message)
+        }
+      }
+      if (controlFailure) {
+        this.logger.warn('Dafeiyu Cinema: idle close lost browser control; releasing the private browser')
+        const released = await this.releaseBrowserLocked({ finalSnapshot: true, requireSnapshot: false })
+        if (!released.snapshotSaved) {
+          this.logger.warn('Dafeiyu Cinema: browser was released after losing control, but the final cookie snapshot could not be confirmed')
+          return { ...this.lifecycleResult(originallyOpen), snapshotSaved: false }
+        }
+        return this.lifecycleResult(originallyOpen)
+      }
+      return this.lifecycleResult(closed)
+    })
   }
 
   async command(payload) {
@@ -1772,6 +1982,8 @@ class CinemaHost {
       if (!validPlatform(platform)) throw Object.assign(new Error('Unknown channel'), { status: 400 })
       return { ok: true, state: action === 'retry' ? await this.retry(platform, payload.viewport) : await this.open(platform, payload.viewport) }
     }
+    if (action === 'close') return this.closePlatform(platform)
+    if (action === 'close-all') return this.closeAllPlatforms()
     if (action === 'pause') {
       const activation = Number.isInteger(payload.activation) ? payload.activation : undefined
       if (platform !== undefined) {
@@ -1840,7 +2052,7 @@ class CinemaHost {
     return {
       ok: true, available: Boolean(executable) || Boolean(this.cdp), persistent: true, retentionDays: RETENTION_DAYS, encrypted: info.encrypted,
       engine: this.engine || (executable ? (isEdgeExecutable(executable) ? 'Microsoft Edge' : 'Google Chrome') : undefined),
-      version: this.browserInfo?.product, running: Boolean(this.cdp),
+      version: this.browserInfo?.product, running: Boolean(this.cdp), openPlatforms: [...this.tabs.keys()],
       vault: { cookieCount: info.cookieCount, savedAt: info.savedAt, retainUntil: info.retainUntil, error: info.error || this.restoreError },
     }
   }
@@ -1891,9 +2103,17 @@ class CinemaHost {
       sendJson(404, { ok: false, error: 'Unknown cinema endpoint' })
     } catch (error) {
       const startupFailure = error?.code === 'browser-missing' || error?.code === 'browser-start-failed' || error?.code === 'browser-reconnect-unverified'
-      const status = Number.isInteger(error?.status) ? error.status : startupFailure || /browser|Chromium/i.test(error?.message || '') ? 503 : 500
-      const code = error?.code === 'browser-missing' ? 'browser-unavailable' : startupFailure ? 'browser-start-failed' : 'request-failed'
-      if (!res.headersSent) sendJson(status, { ok: false, code, error: code === 'browser-unavailable' ? 'An installed Chrome or Edge browser is required for persistent sign-in.' : 'The cinema browser request failed.' })
+      const finalSnapshotFailure = error?.code === 'final-snapshot-failed'
+      const status = Number.isInteger(error?.status) ? error.status : startupFailure || finalSnapshotFailure || /browser|Chromium/i.test(error?.message || '') ? 503 : 500
+      const code = error?.code === 'browser-missing' ? 'browser-unavailable' : startupFailure ? 'browser-start-failed' : finalSnapshotFailure ? 'final-snapshot-failed' : 'request-failed'
+      if (!res.headersSent) {
+        const message = code === 'browser-unavailable'
+          ? 'An installed Chrome or Edge browser is required for persistent sign-in.'
+          : finalSnapshotFailure
+            ? 'The sign-in backup could not be confirmed saved while closing the cinema browser.'
+            : 'The cinema browser request failed.'
+        sendJson(status, { ok: false, code, error: message })
+      }
     }
   }
 
@@ -1906,54 +2126,12 @@ class CinemaHost {
   async shutdown() {
     if (this.disposed) return
     this.disposed = true
-    clearInterval(this.heartbeat); clearInterval(this.vaultTimer)
+    clearInterval(this.heartbeat); clearInterval(this.vaultTimer); clearInterval(this.idleSweep)
     process.removeListener('exit', this.exitHook)
-    for (const tab of this.tabs.values()) {
-      clearTimeout(tab.timeout); clearTimeout(tab.frameTimer); tab.removed = true
-      tab.frameTimer = undefined; tab.pendingFrameAck = undefined
-      for (const subscriber of tab.subscribers) {
-        subscriber.closed = true
-        subscriber.pendingState = undefined
-        subscriber.pendingFrame = undefined
-        try { subscriber.res.end() } catch {}
-      }
-      tab.subscribers.clear()
-    }
-    this.tabs.clear()
-
-    // Do not let an in-progress launch recreate state after shutdown resolves.
-    if (this.starting) {
-      if (this.child) await stopBrowserProcess(this.child, 500)
-      await this.starting.catch(() => {})
-    }
-    if (!this.vaultReady) this.vaultReady = this.vault.read().catch(() => false)
-    await this.vaultReady.catch(() => {})
-    if (this.snapshotting) await this.snapshotting.catch(() => {})
-    let recovered = false
-    if (this.vault.loadFailed) recovered = await this.vault.read()
-    try {
-      if (this.cdp && !this.vault.loadFailed) {
-        if (recovered || this.restoreError) await this.restoreVaultIntoBrowser(this.cdp)
-        if (this.restoreError) throw new Error('Sign-in backup restore is still pending')
-        const result = await this.cdp.send('Storage.getCookies', {}, undefined, 6000)
-        if (Array.isArray(result.cookies)) {
-          try {
-            const now = Date.now()
-            const cookies = await this.retainObservedCookies(this.cdp, result.cookies, now)
-            await this.vault.update(cookies, now)
-          }
-          catch { this.vault.lastError = 'Sign-in backup could not be refreshed.' }
-        }
-      }
-    } catch {}
-    try { if (this.cdp) await this.cdp.send('Browser.close', {}, undefined, 3500) } catch {}
-    const child = this.child
-    for (let i = 0; browserProcessAlive(child) && i < 25; i++) await sleep(80)
-    if (child) await stopBrowserProcess(child, 1000)
-    if (this.snapshotting) await this.snapshotting.catch(() => {})
-    try { this.cdp?.close() } catch {}
-    this.cdp = undefined; this.child = undefined; this.tabs.clear(); this.platformOps.clear(); this.restoreError = undefined
-    if (this.pidFile) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
+    await this.runBrowserLifecycle(async () => {
+      await this.releaseBrowserLocked({ finalSnapshot: true, requireSnapshot: false })
+      this.platformOps.clear()
+    })
   }
 }
 
@@ -1962,5 +2140,6 @@ module.exports = {
   MEDIA_CONTROL_SCRIPT, PAUSE_SCRIPT, RESUME_SCRIPT, AdoptedBrowser, browserIdentity, isBrowserControlError,
   commandLineUsesProfile, processCommandLine, splitWindowsCommandLine, browserProcessAlive, stopBrowserProcess,
   FRAME_INTERVAL_MS, ACTIVE_FRAME_INTERVAL_MS, ACTIVE_FRAME_GAP_MS, ACTIVE_FRAME_HOLD_MS, INPUT_LOW_LATENCY_MS, NAVIGATION_LOW_LATENCY_MS,
+  IDLE_TAB_TTL_MS, IDLE_TAB_SWEEP_MS,
   executableCandidates, findBrowser, isEdgeExecutable, isEdgeBrowser, browserProfileDirectory,
 }

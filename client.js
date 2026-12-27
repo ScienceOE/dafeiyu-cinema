@@ -61,6 +61,11 @@ window.__ModuleLoader__.load({
       'platform.tiktok.desc': '全球短视频与创作者内容。',
       'toolbar.choose': '回到选片首页', 'toolbar.back': '后退', 'toolbar.forward': '前进',
       'toolbar.reload': '刷新页面', 'toolbar.home': '回到频道首页', 'toolbar.loading': '正在加载', 'toolbar.label': '频道工具栏',
+      'toolbar.close': '关闭频道',
+      'home.openCount': '已打开 {count} 个频道 · 非活动频道约 15 分钟后自动释放',
+      'home.closeAll': '关闭全部频道', 'home.closeAllConfirm': '确认关闭全部频道？只会释放页面内存，不会退出登录。',
+      'action.cancel': '取消', 'action.confirmCloseAll': '确认关闭全部', 'action.dismiss': '关闭提示',
+      'error.closeFailed': '关闭未能安全完成：未能确认登录状态已保存并安全释放页面。请稍后重试。',
       'vault.badge': '登录保底 6 天', 'vault.problem': '登录备份异常',
       'vault.title': '站点 Cookie（包括登录与非登录 Cookie）由本机私有浏览器配置和加密备份保存。从首次保存起保底约 6 天；网站重新签发 Cookie 或你重新登录时重新计期。网站自己设置更长的有效期时仍然保留。',
       'vault.problemTitle': '加密登录备份当前无法读取、恢复或写入。旧备份会被保留；请查看说明并重试。',
@@ -114,6 +119,11 @@ window.__ModuleLoader__.load({
       'platform.tiktok.desc': 'Short videos and creators from around the world.',
       'toolbar.choose': 'Back to the channel picker', 'toolbar.back': 'Back', 'toolbar.forward': 'Forward',
       'toolbar.reload': 'Reload page', 'toolbar.home': 'Channel home', 'toolbar.loading': 'Loading', 'toolbar.label': 'Channel toolbar',
+      'toolbar.close': 'Close channel',
+      'home.openCount': 'Open channels: {count} · inactive channels release after about 15 minutes',
+      'home.closeAll': 'Close all channels', 'home.closeAllConfirm': 'Close all channels? This only releases page memory and will not sign you out.',
+      'action.cancel': 'Cancel', 'action.confirmCloseAll': 'Confirm close all', 'action.dismiss': 'Dismiss notice',
+      'error.closeFailed': 'Close did not complete safely: the sign-in state could not be confirmed saved and the page released. Try again shortly.',
       'vault.badge': 'Sign-ins: 6-day minimum', 'vault.problem': 'Sign-in backup issue',
       'vault.title': 'Site cookies — sign-in and non-sign-in cookies alike — are kept in a private local browser profile and an encrypted backup. The window starts at first save and lasts about 6 days; a cookie reissued by the site or a new sign-in starts a fresh one. A longer expiry set by the site is preserved.',
       'vault.problemTitle': 'The encrypted sign-in backup currently cannot be read, restored, or written. The old backup is preserved; check the guide and retry.',
@@ -168,6 +178,11 @@ window.__ModuleLoader__.load({
       'platform.tiktok.desc': '전 세계 크리에이터의 짧은 영상.',
       'toolbar.choose': '채널 선택으로 돌아가기', 'toolbar.back': '뒤로', 'toolbar.forward': '앞으로',
       'toolbar.reload': '페이지 새로고침', 'toolbar.home': '채널 홈으로', 'toolbar.loading': '불러오는 중', 'toolbar.label': '채널 도구 모음',
+      'toolbar.close': '채널 닫기',
+      'home.openCount': '열린 채널 {count}개 · 비활성 채널은 약 15분 후 자동으로 해제됩니다',
+      'home.closeAll': '모든 채널 닫기', 'home.closeAllConfirm': '모든 채널을 닫을까요? 페이지 메모리만 해제하며 로그아웃되지 않습니다.',
+      'action.cancel': '취소', 'action.confirmCloseAll': '모두 닫기 확인', 'action.dismiss': '알림 닫기',
+      'error.closeFailed': '닫기가 안전하게 완료되지 않았습니다. 로그인 상태가 저장되고 페이지가 해제되었는지 확인하지 못했습니다. 잠시 후 다시 시도하세요.',
       'vault.badge': '로그인 최소 6일 유지', 'vault.problem': '로그인 백업 오류',
       'vault.title': '사이트 쿠키(로그인 및 비로그인 쿠키 포함)는 로컬 비공개 브라우저 프로필과 암호화된 백업에 저장됩니다. 처음 저장한 때부터 약 6일간 보장되며, 사이트가 쿠키를 재발급하거나 다시 로그인하면 기간이 새로 시작됩니다. 사이트가 더 긴 유효기간을 설정하면 그대로 유지됩니다.',
       'vault.problemTitle': '암호화된 로그인 백업을 현재 읽거나 복원하거나 저장할 수 없습니다. 기존 백업은 보존되며, 안내를 확인한 뒤 다시 시도하세요.',
@@ -222,6 +237,11 @@ window.__ModuleLoader__.load({
       'platform.tiktok.desc': 'Короткие видео и авторы со всего мира.',
       'toolbar.choose': 'К выбору каналов', 'toolbar.back': 'Назад', 'toolbar.forward': 'Вперёд',
       'toolbar.reload': 'Обновить страницу', 'toolbar.home': 'На главную канала', 'toolbar.loading': 'Загрузка', 'toolbar.label': 'Панель канала',
+      'toolbar.close': 'Закрыть канал',
+      'home.openCount': 'Открытых каналов: {count} · неактивные каналы освобождаются примерно через 15 минут',
+      'home.closeAll': 'Закрыть все каналы', 'home.closeAllConfirm': 'Закрыть все каналы? Это освободит только память страниц и не завершит вход в аккаунты.',
+      'action.cancel': 'Отмена', 'action.confirmCloseAll': 'Подтвердить закрытие', 'action.dismiss': 'Закрыть уведомление',
+      'error.closeFailed': 'Закрытие не завершилось безопасно: не удалось подтвердить сохранение состояния входа и освобождение страницы. Повторите попытку позже.',
       'vault.badge': 'Вход минимум на 6 дней', 'vault.problem': 'Проблема с копией входа',
       'vault.title': 'Файлы cookie сайтов — как для входа, так и без входа — хранятся в отдельном локальном профиле браузера и зашифрованной резервной копии. Срок начинается с первого сохранения и составляет около 6 дней; если сайт перевыпускает cookie или вы снова входите, срок начинается заново. Более длительный срок, установленный сайтом, сохраняется.',
       'vault.problemTitle': 'Зашифрованную резервную копию входа сейчас нельзя прочитать, восстановить или записать. Старая копия сохранена; проверьте инструкцию и повторите попытку.',
@@ -276,6 +296,11 @@ window.__ModuleLoader__.load({
       'platform.tiktok.desc': 'Vídeos cortos y creadores de todo el mundo.',
       'toolbar.choose': 'Volver a la selección de canales', 'toolbar.back': 'Atrás', 'toolbar.forward': 'Adelante',
       'toolbar.reload': 'Recargar página', 'toolbar.home': 'Inicio del canal', 'toolbar.loading': 'Cargando', 'toolbar.label': 'Barra del canal',
+      'toolbar.close': 'Cerrar canal',
+      'home.openCount': 'Canales abiertos: {count} · los canales inactivos se liberan a los 15 minutos aproximadamente',
+      'home.closeAll': 'Cerrar todos los canales', 'home.closeAllConfirm': '¿Cerrar todos los canales? Solo se liberará la memoria de las páginas y no se cerrará tu sesión.',
+      'action.cancel': 'Cancelar', 'action.confirmCloseAll': 'Confirmar cierre total', 'action.dismiss': 'Descartar aviso',
+      'error.closeFailed': 'El cierre no se completó de forma segura: no se pudo confirmar que la sesión se haya guardado y la página se haya liberado. Inténtalo de nuevo en un momento.',
       'vault.badge': 'Inicio: mínimo 6 días', 'vault.problem': 'Problema con la copia de inicio de sesión',
       'vault.title': 'Las cookies de los sitios —tanto de inicio de sesión como las demás— se guardan en un perfil local privado del navegador y en una copia cifrada. El plazo empieza con el primer guardado y dura unos 6 días; si el sitio vuelve a emitir una cookie o inicias sesión de nuevo, el plazo empieza de nuevo. Se conserva una caducidad más larga establecida por el sitio.',
       'vault.problemTitle': 'Ahora no se puede leer, restaurar ni escribir la copia cifrada de inicio de sesión. La copia anterior se conserva; consulta la guía y vuelve a intentarlo.',
@@ -350,7 +375,9 @@ window.__ModuleLoader__.load({
 .dfy-brand-kicker { margin-top: 2px; font-size: 8.5px; font-weight: 600; line-height: 1.25; letter-spacing: .17em; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
 .dfy-channels { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
 .dfy-channel { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; height: 34px; padding: 0 11px; border: 0; border-radius: 10px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; transition: color .16s ease, background .16s ease; }
+.dfy-channel:disabled, .dfy-card:disabled { opacity: .55; cursor: default; }
 .dfy-channel.is-active { color: var(--dsw-alias-label-primary); font-weight: 600; background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, var(--dsw-alias-bg-layer-1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 24%, transparent); }
+.dfy-open-dot { display: inline-block; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--dsw-alias-state-success-primary); }
 .dfy-glyph { display: inline-grid; place-items: center; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: var(--dfy-accent); color: #FFF8ED; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; }
 .dfy-body { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
 .dfy-home { flex: 1 1 auto; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 28px clamp(20px, 3.2vw, 40px) 36px; }
@@ -369,6 +396,11 @@ window.__ModuleLoader__.load({
 .dfy-pick-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: -.01em; }
 .dfy-pick-count { flex: none; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); }
 .dfy-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.dfy-session-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 10px 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 14px; background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 78%, transparent); }
+.dfy-session-info { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.6; }
+.dfy-session-confirm { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.dfy-session-warning { color: var(--dsw-alias-label-primary); font-size: 12px; line-height: 1.6; }
+.dfy-session-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dfy-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-width: 0; min-height: 174px; margin: 0; padding: 20px; overflow: hidden; border: 1px solid var(--dsw-alias-border-l1); border-radius: 18px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); text-align: left; cursor: pointer; appearance: none; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
 .dfy-card::after { content: ''; position: absolute; top: -58px; right: -48px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--dfy-accent) 15%, transparent) 0%, transparent 70%); pointer-events: none; }
 .dfy-card-glyph { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: var(--dfy-accent); color: #FFF8ED; font-size: 17px; font-weight: 700; line-height: 1; }
@@ -417,6 +449,12 @@ window.__ModuleLoader__.load({
 .dfy-primary-btn, .dfy-secondary-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-weight: 500; line-height: 1.3; cursor: pointer; transition: opacity .15s ease, background .15s ease; }
 .dfy-primary-btn { border: 1px solid var(--dsw-alias-brand-primary); background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); }
 .dfy-secondary-btn { border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
+.dfy-danger-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 0 11px; border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, var(--dsw-alias-border-l2)); border-radius: 9px; color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 6%, var(--dsw-alias-bg-layer-1)); font-size: 12px; font-weight: 500; line-height: 1.3; white-space: nowrap; cursor: pointer; transition: opacity .15s ease, background .15s ease; }
+.dfy-danger-btn:disabled { opacity: .45; cursor: default; }
+.dfy-compact { min-height: 28px; padding: 0 12px; font-size: 12px; }
+.dfy-close-btn { flex: none; margin-left: 2px; }
+.dfy-notice { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 24px; border-bottom: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 35%, var(--dsw-alias-border-l1)); color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 7%, var(--dsw-alias-bg-base)); font-size: 12px; line-height: 1.6; }
+.dfy-notice-dismiss { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px; color: var(--dsw-alias-label-secondary); background: transparent; font-size: 17px; line-height: 1; cursor: pointer; }
 @media (hover: hover) {
   .dfy-channel:hover { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent); }
   .dfy-channel.is-active:hover { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, var(--dsw-alias-bg-layer-1)); }
@@ -425,6 +463,8 @@ window.__ModuleLoader__.load({
   .dfy-iconbtn:hover:not(:disabled) { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
   .dfy-primary-btn:hover { opacity: .88; }
   .dfy-secondary-btn:hover { background: var(--dsw-alias-bg-layer-2); }
+  .dfy-danger-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 13%, var(--dsw-alias-bg-layer-1)); }
+  .dfy-notice-dismiss:hover { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent); }
 }
 .dfy-card:active { transform: translateY(0); }
 .dfy-root button.dfy-brand:hover .dfy-brand-title { color: var(--dsw-alias-label-secondary); }
@@ -440,6 +480,9 @@ window.__ModuleLoader__.load({
 }
 @container dfy-shell (max-width: 790px) {
   .dfy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dfy-close-label { display: none; }
+  .dfy-close-btn { width: 30px; padding: 0; }
+  .dfy-session-confirm { justify-content: flex-start; }
 }
 @container dfy-shell (max-width: 900px) {
   .dfy-header { flex-wrap: wrap; height: auto; min-height: 60px; gap: 8px 16px; padding: 11px 16px 8px; }
@@ -500,6 +543,7 @@ window.__ModuleLoader__.load({
     function ForwardIcon() { return h(Svg, null, h('path', { d: 'M7.6 4.3 13.3 10l-5.7 5.7', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' })) }
     function ReloadIcon() { return h(Svg, null, h('path', { d: 'M16.1 7.2A6.6 6.6 0 1 0 16.6 11M16.5 3.7v4h-4', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' })) }
     function HomeIcon() { return h(Svg, null, h('path', { d: 'M3.1 9.3 10 3.5l6.9 5.8M5.2 8.4v7.2h9.6V8.4M8.3 15.6v-4.3h3.4v4.3', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' })) }
+    function CloseIcon() { return h(Svg, { size: 14 }, h('path', { d: 'M5.1 5.1l9.8 9.8M14.9 5.1l-9.8 9.8', stroke: 'currentColor', strokeWidth: 1.65, strokeLinecap: 'round' })) }
     function ArrowIcon() { return h(Svg, { size: 14 }, h('path', { d: 'M3.5 10h12M11 5.5l4.5 4.5-4.5 4.5', stroke: 'currentColor', strokeWidth: 1.55, strokeLinecap: 'round', strokeLinejoin: 'round' })) }
     function InfoIcon() { return h(Svg, { size: 15 }, h('circle', { cx: 10, cy: 10, r: 7.3, stroke: 'currentColor', strokeWidth: 1.4 }), h('path', { d: 'M10 9v4.3', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }), h('circle', { cx: 10, cy: 6.3, r: 0.9, fill: 'currentColor' })) }
 
@@ -537,6 +581,12 @@ window.__ModuleLoader__.load({
       const [views, setViews] = useState({})
       const [generations, setGenerations] = useState({})
       const [service, setService] = useState({ state: 'checking', info: null })
+      const [closing, setClosing] = useState(null)
+      const [confirmingCloseAll, setConfirmingCloseAll] = useState(false)
+      const [notice, setNotice] = useState('')
+      const activeIdRef = useRef(null)
+      const viewsRef = useRef({})
+      viewsRef.current = views
       const mountedRef = useRef(false)
       const serviceSeqRef = useRef(0)
       const serviceFailuresRef = useRef(0)
@@ -562,6 +612,22 @@ window.__ModuleLoader__.load({
             // status failure. Two consecutive failures do surface unavailable.
             setService(previous => serviceFailuresRef.current < 2 && (previous.state === 'ready' || previous.state === 'degraded') ? previous : next)
           }
+          if ((next.state === 'ready' || next.state === 'degraded') && next.info && Array.isArray(next.info.openPlatforms)) {
+            const hostOpen = PLATFORMS.filter(platform => next.info.openPlatforms.includes(platform.id)).map(platform => platform.id)
+            setOpened(previous => {
+              const active = activeIdRef.current
+              const activeView = active ? viewsRef.current[active] : undefined
+              // An `open` POST can be in flight while this 30-second status
+              // poll finishes. Preserve only a channel still actually entering
+              // (connecting/loading); a failed page must not keep a phantom
+              // "open" marker forever just because it stays on screen.
+              const stillEntering = active && previous.includes(active) && !hostOpen.includes(active)
+                && activeView && (activeView.status === 'connecting' || activeView.loading)
+              const entering = stillEntering ? [active] : []
+              const nextOpen = [...hostOpen, ...entering]
+              return nextOpen.length === previous.length && nextOpen.every(id => previous.includes(id)) ? previous : nextOpen
+            })
+          }
         }
         return next
       }, [])
@@ -581,10 +647,91 @@ window.__ModuleLoader__.load({
         })
       }, [])
 
+      const showHome = () => {
+        activeIdRef.current = null
+        setConfirmingCloseAll(false)
+        setActiveId(null)
+      }
+
+      const applyHostClosed = (result) => {
+        const openPlatforms = Array.isArray(result.openPlatforms)
+          ? PLATFORMS.filter(platform => result.openPlatforms.includes(platform.id)).map(platform => platform.id)
+          : []
+        setOpened(openPlatforms)
+        const closed = new Set(Array.isArray(result.closed) ? result.closed : [])
+        if (closed.size) {
+          setViews(previous => {
+            const next = { ...previous }
+            for (const id of closed) delete next[id]
+            return next
+          })
+          setGenerations(previous => {
+            const next = { ...previous }
+            for (const id of closed) delete next[id]
+            return next
+          })
+        }
+        setService(previous => previous.info ? {
+          ...previous, info: { ...previous.info, running: Boolean(result.running), openPlatforms },
+        } : previous)
+      }
+
       const openPlatform = (platform) => {
+        if (closing) return
+        const alreadyOpen = opened.includes(platform.id)
+        activeIdRef.current = platform.id
+        setNotice('')
+        setConfirmingCloseAll(false)
         setOpened(previous => previous.includes(platform.id) ? previous : [...previous, platform.id])
-        setViews(previous => previous[platform.id] ? previous : { ...previous, [platform.id]: { status: 'connecting', loading: true } })
+        if (!alreadyOpen) {
+          setViews(previous => ({ ...previous, [platform.id]: { status: 'connecting', loading: true } }))
+          setGenerations(previous => {
+            if (!(platform.id in previous)) return previous
+            const next = { ...previous }
+            delete next[platform.id]
+            return next
+          })
+        }
         setActiveId(platform.id)
+      }
+
+      const closeCurrent = async () => {
+        const id = activeIdRef.current
+        if (!id || closing) return
+        setClosing(id)
+        setNotice('')
+        setConfirmingCloseAll(false)
+        try {
+          const result = await requestApi('/command', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'close', platform: id }),
+          })
+          applyHostClosed(result)
+          if (activeIdRef.current === id) showHome()
+        } catch (error) {
+          setNotice(t('error.closeFailed'))
+          void checkService()
+        } finally {
+          setClosing(null)
+        }
+      }
+
+      const closeAllChannels = async () => {
+        if (closing) return
+        setClosing('all')
+        setNotice('')
+        setConfirmingCloseAll(false)
+        try {
+          const result = await requestApi('/command', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'close-all' }),
+          })
+          applyHostClosed(result)
+          showHome()
+        } catch (error) {
+          setNotice(t('error.closeFailed'))
+          void checkService()
+        } finally {
+          setClosing(null)
+        }
       }
 
       const retryPlatform = (id) => {
@@ -608,6 +755,7 @@ window.__ModuleLoader__.load({
         checking: 'home.noteLoading', ready: 'home.note', missing: 'home.noteMissing',
         degraded: 'home.noteDegraded', unavailable: 'home.noteUnavailable',
       }[service.state]
+      const canRelease = opened.length > 0 || Boolean(service.info?.running)
 
       function renderHome() {
         return h('div', { className: 'dfy-home' },
@@ -618,12 +766,21 @@ window.__ModuleLoader__.load({
                 h('h1', { className: 'dfy-heading' }, t('hero.title')),
                 h('p', { className: 'dfy-hero-desc' }, t('hero.description'))),
               h(HeroArt)),
+            canRelease && h('div', { className: 'dfy-session-bar' },
+              h('span', { className: 'dfy-session-info' }, t('home.openCount', { count: opened.length })),
+              confirmingCloseAll
+                ? h('div', { className: 'dfy-session-confirm', role: 'alertdialog', 'aria-label': t('home.closeAllConfirm') },
+                  h('span', { className: 'dfy-session-warning' }, t('home.closeAllConfirm')),
+                  h('div', { className: 'dfy-session-actions' },
+                    h('button', { type: 'button', className: 'dfy-secondary-btn dfy-compact', disabled: Boolean(closing), autoFocus: true, onClick: () => setConfirmingCloseAll(false) }, t('action.cancel')),
+                    h('button', { type: 'button', className: 'dfy-danger-btn dfy-compact', disabled: Boolean(closing), onClick: closeAllChannels }, t('action.confirmCloseAll'))))
+                : h('button', { type: 'button', className: 'dfy-danger-btn dfy-compact', disabled: Boolean(closing), onClick: () => { setNotice(''); setConfirmingCloseAll(true) } }, t('home.closeAll'))),
             h('section', { 'aria-label': t('home.pick') },
               h('div', { className: 'dfy-pick-head' },
                 h('h2', { className: 'dfy-pick-title' }, t('home.pick')),
                 h('span', { className: 'dfy-pick-count' }, t('home.count'))),
               h('div', { className: 'dfy-grid' }, PLATFORMS.map(platform => h('button', {
-                key: platform.id, type: 'button', className: 'dfy-card', style: { '--dfy-accent': platform.accent },
+                key: platform.id, type: 'button', className: 'dfy-card', style: { '--dfy-accent': platform.accent }, disabled: Boolean(closing),
                 onClick: () => openPlatform(platform), 'aria-label': platformName(platform) + ' — ' + t('home.open'),
               },
               h('span', { className: 'dfy-card-glyph', 'aria-hidden': 'true' }, platform.glyph),
@@ -653,7 +810,8 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dfy-pagetitle', title }, title)),
           serviceReady && h('span', { className: 'dfy-vault-pill' + (service.state === 'degraded' ? ' is-warning' : ''), title: t(service.state === 'degraded' ? 'vault.problemTitle' : 'vault.title') },
             h('span', { className: 'dfy-vault-dot', 'aria-hidden': 'true' }), t(service.state === 'degraded' ? 'vault.problem' : 'vault.badge')),
-          loading && h('span', { className: 'dfy-loading-pill', role: 'status' }, h('span', { className: 'dfy-loading-dot', 'aria-hidden': 'true' }), t('toolbar.loading')))
+          loading && h('span', { className: 'dfy-loading-pill', role: 'status' }, h('span', { className: 'dfy-loading-dot', 'aria-hidden': 'true' }), t('toolbar.loading')),
+          h('button', { type: 'button', className: 'dfy-danger-btn dfy-close-btn', title: t('toolbar.close'), 'aria-label': t('toolbar.close'), disabled: Boolean(closing), onClick: closeCurrent }, h(CloseIcon), h('span', { className: 'dfy-close-label' }, t('toolbar.close'))))
       }
 
       const failure = activeView.status === 'error' ? activeView.error : undefined
@@ -661,16 +819,20 @@ window.__ModuleLoader__.load({
         h('style', null, STYLE),
         h('header', { className: 'dfy-header' },
           h(activeId ? 'button' : 'div', {
-            className: 'dfy-brand', ...(activeId ? { type: 'button', title: t('toolbar.choose'), 'aria-label': t('toolbar.choose'), onClick: () => setActiveId(null) } : {}),
+            className: 'dfy-brand', ...(activeId ? { type: 'button', title: t('toolbar.choose'), 'aria-label': t('toolbar.choose'), onClick: showHome } : {}),
           },
           h('span', { className: 'dfy-brand-mark' }, h(FishMark, { size: 28 })),
           h('span', { className: 'dfy-brand-copy' }, h('span', { className: 'dfy-brand-title' }, t('brand.name')), h('span', { className: 'dfy-brand-kicker' }, 'DAFEIYU CINEMA'))),
           h('nav', { className: 'dfy-channels', 'aria-label': t('channels.label') },
             PLATFORMS.map(platform => h('button', {
-              key: platform.id, type: 'button', className: 'dfy-channel' + (activeId === platform.id ? ' is-active' : ''),
+              key: platform.id, type: 'button', className: 'dfy-channel' + (activeId === platform.id ? ' is-active' : '') + (opened.includes(platform.id) ? ' is-open' : ''),
               'aria-current': activeId === platform.id ? 'page' : undefined,
+              disabled: Boolean(closing),
               title: platformName(platform), onClick: () => openPlatform(platform),
-            }, h(Glyph, { platform }), h('span', null, platformNav(platform)))))),
+            }, h(Glyph, { platform }), h('span', null, platformNav(platform)), opened.includes(platform.id) && h('span', { className: 'dfy-open-dot', 'aria-hidden': 'true' }))))),
+        notice && h('div', { className: 'dfy-notice', role: 'alert' },
+          h('span', null, notice),
+          h('button', { type: 'button', className: 'dfy-notice-dismiss', title: t('action.dismiss'), 'aria-label': t('action.dismiss'), onClick: () => setNotice('') }, '×')),
         h('div', { className: 'dfy-body' },
           activePlatform ? renderToolbar() : renderHome(),
           h('div', { className: 'dfy-panes', hidden: activePlatform === undefined },
@@ -679,12 +841,9 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dfy-splash-mark' }, h(FishMark, { size: 42 })),
                 h('p', { className: 'dfy-splash-title' }, t('loading.connecting', { name: platformName(activePlatform) })),
                 h('p', { className: 'dfy-splash-hint' }, t('loading.hint'))),
-            opened.map(id => {
-              const platform = PLATFORMS.find(item => item.id === id)
-              return h(CinemaSite, {
-                key: id, t, platform, generation: generations[id] || 0, visible: activeId === id && Boolean(activePlatform),
-                view: views[id] || { status: 'connecting', loading: true }, update: updateView, servicePhase,
-              })
+            activePlatform && h(CinemaSite, {
+              key: activePlatform.id, t, platform: activePlatform, generation: generations[activeId] || 0, visible: true,
+              view: views[activeId] || { status: 'connecting', loading: true }, update: updateView, servicePhase,
             }),
             activePlatform && activeView.status === 'error' && failure && h('div', { className: 'dfy-error', role: 'alert' },
               h('div', { className: 'dfy-error-mark' }, h(FishMark, { size: 40 })),
@@ -695,9 +854,9 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * One channel = one kept-mounted local browser tab. The Host does all page
-     * loading and native input. This component only publishes frames and relays
-     * the user's gestures; it never gets a cookie value or a browser handle.
+     * Only the active channel's view is mounted. Leaving it disconnects the
+     * stream and releases the Canvas while the Host keeps the page warm for a
+     * quick return. This component never gets a cookie value or browser handle.
      */
     function CinemaSite({ t, platform, generation, visible, view, update, servicePhase }) {
       const screenRef = useRef(null)
@@ -941,6 +1100,8 @@ window.__ModuleLoader__.load({
           cancelled = true
           active = false
           pendingFrame = undefined
+          const canvas = canvasRef.current
+          if (canvas) { canvas.width = 1; canvas.height = 1 }
           clearTimeout(resizeTimer); clearTimeout(reconnectTimer); clearTimeout(connectionWatchdog)
           if (observer) observer.disconnect()
           if (source) source.close()
