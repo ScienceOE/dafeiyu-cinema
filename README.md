@@ -6,7 +6,7 @@
 
 An open-source sidebar cinema plugin for DeepSeek Harness. Click **Dafeiyu Cinema** in the DSH sidebar, choose one of eight video or live-streaming channels, and sign in, search, and watch on each site's own page inside the DSH workspace.
 
-> Package: **`dafeiyu-cinema`** · MIT License. This is not an official DeepSeek plugin and is not affiliated with any of the video platforms.
+> Package: **`dafeiyu-cinema`** · MITNC-1.1 License. This is not an official DeepSeek plugin and is not affiliated with any of the video platforms.
 >
 > **Install the build that matches your DSH version:**
 >
@@ -17,7 +17,7 @@ An open-source sidebar cinema plugin for DeepSeek Harness. Click **Dafeiyu Cinem
 >
 > **Install only one build.** A bare `npm install dafeiyu-cinema` installs npm `latest`, which is the build for official DSH `0.3.0-rc.5`. For DSH Desktop `0.4.0-rc.1`, use `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.2`, or the `v1.7.2` GitHub Release.
 >
-> **Personal project:** developed and maintained solely by its author. External development, maintenance, pull requests, co-maintenance, and offers to take over maintenance are not accepted. GitHub Issues and Discussions are closed. You are welcome to fork it under the MIT License for your own use, but upstream will not merge outside changes.
+> **Personal project:** developed and maintained solely by its author. External development, maintenance, pull requests, co-maintenance, and offers to take over maintenance are not accepted. GitHub Issues and Discussions are closed. You are welcome to fork it under the MITNC-1.1 License for your own use, but upstream will not merge outside changes.
 >
 > **Support scope:** This is a personally maintained open-source plugin, and only environments verified by the author are guaranteed. For installation or runtime issues on other systems, browsers, or sites, please troubleshoot them yourself, fork and modify the project, or ask a local agent for help. The author does not provide individual environment adaptation, feature requests, or maintenance support.
 
@@ -165,10 +165,10 @@ Development and verification use temporary profile directories, self-owned loopb
 
 ## Personal project and maintenance
 
-This is the author's personal hobby project. **It does not accept outside development, maintenance, pull requests, co-maintenance, or offers to take over maintenance, and it does not handle feature requests.** GitHub Issues, Discussions, Projects, and Wiki are disabled. The code is MIT-licensed, so you may fork it for your own use, but upstream will not merge external changes.
+This is the author's personal hobby project. **It does not accept outside development, maintenance, pull requests, co-maintenance, or offers to take over maintenance, and it does not handle feature requests.** GitHub Issues, Discussions, Projects, and Wiki are disabled. The code is MITNC-1.1-licensed, so you may fork it for your own use, but upstream will not merge external changes.
 
 For local maintenance, the author uses a temporary `DSH_HOME` and separate browser profile directories, never real accounts or production cookies for automated tests. Personal accounts, avatars, nicknames, recommendations, local usernames/paths, session IDs, tokens, and other private information are removed from logs, screenshots, recordings, and test data before any commit.
 
 ## License
 
-Code is licensed under the [MIT License](./LICENSE). Site names, brands, video content, and services belong to their respective owners. This project has no official affiliation with DeepSeek, Bilibili, Douyin, Tencent Video, Kuaishou, Twitch, Netflix, YouTube, or TikTok.
+Code is licensed under the [MITNC-1.1 License](./LICENSE). Site names, brands, video content, and services belong to their respective owners. This project has no official affiliation with DeepSeek, Bilibili, Douyin, Tencent Video, Kuaishou, Twitch, Netflix, YouTube, or TikTok.

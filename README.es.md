@@ -6,7 +6,7 @@
 
 Un plugin de cine de código abierto para la barra lateral de DeepSeek Harness. Haz clic en **Dafeiyu Cinema** en la barra lateral de DSH, elige uno de los ocho canales de vídeo o de retransmisiones en directo e inicia sesión, busca y mira en la propia página de cada sitio dentro del espacio de trabajo de DSH.
 
-> Paquete: **`dafeiyu-cinema`** · licencia MIT. No es un plugin oficial de DeepSeek y no está afiliado a ninguna de las plataformas de vídeo.
+> Paquete: **`dafeiyu-cinema`** · licencia MITNC-1.1. No es un plugin oficial de DeepSeek y no está afiliado a ninguna de las plataformas de vídeo.
 >
 > **Elige primero la compilación según tu versión de DSH:**
 >
@@ -17,7 +17,7 @@ Un plugin de cine de código abierto para la barra lateral de DeepSeek Harness. 
 >
 > **Instala solo una compilación.** `npm install dafeiyu-cinema` sin versión instala npm `latest`, que es la compilación para el DSH oficial `0.3.0-rc.5`. Para DSH Desktop `0.4.0-rc.1`, usa `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.2` o el GitHub Release `v1.7.2`.
 >
-> **Proyecto personal:** desarrollado y mantenido únicamente por su autor. No se aceptan desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni ofertas de terceros para asumir el mantenimiento. GitHub Issues y Discussions están cerrados. Puedes hacer un fork bajo la licencia MIT para tu propio uso, pero el proyecto original no fusionará cambios externos.
+> **Proyecto personal:** desarrollado y mantenido únicamente por su autor. No se aceptan desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni ofertas de terceros para asumir el mantenimiento. GitHub Issues y Discussions están cerrados. Puedes hacer un fork bajo la licencia MITNC-1.1 para tu propio uso, pero el proyecto original no fusionará cambios externos.
 >
 > **Alcance del soporte:** este es un plugin de código abierto mantenido personalmente, y solo se garantizan los entornos verificados por el autor. Si aparecen problemas de instalación o funcionamiento en otros sistemas, navegadores o entornos de sitios web, resuélvelos por tu cuenta, crea un fork y modifícalo, o pide ayuda a un agente local. El autor no proporciona adaptación para entornos concretos, no atiende solicitudes de funciones ni ofrece soporte de mantenimiento.
 
@@ -165,10 +165,10 @@ El desarrollo y la verificación utilizan directorios de perfil temporales, pág
 
 ## Proyecto personal y mantenimiento
 
-Este es el proyecto personal de afición del autor. **No acepta desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni ofertas de terceros para asumir el mantenimiento, y no atiende solicitudes de funciones.** Las secciones de GitHub Issues, Discussions, Projects y Wiki están deshabilitadas. El código tiene licencia MIT, por lo que puedes hacer un fork para tu propio uso, pero el proyecto original no fusionará cambios externos.
+Este es el proyecto personal de afición del autor. **No acepta desarrollo externo, mantenimiento externo, pull requests externos, mantenimiento conjunto ni ofertas de terceros para asumir el mantenimiento, y no atiende solicitudes de funciones.** Las secciones de GitHub Issues, Discussions, Projects y Wiki están deshabilitadas. El código tiene licencia MITNC-1.1, por lo que puedes hacer un fork para tu propio uso, pero el proyecto original no fusionará cambios externos.
 
 Para el mantenimiento local, el autor utiliza un `DSH_HOME` temporal y directorios de perfil de navegador independientes; nunca utiliza cuentas reales ni cookies de producción para las pruebas automatizadas. Las cuentas personales, avatares, apodos, recomendaciones, nombres de usuario y rutas locales, identificadores de sesión, tokens y otra información privada se eliminan de los registros, capturas de pantalla, grabaciones y datos de prueba antes de cualquier commit.
 
 ## Licencia
 
-El código está licenciado bajo la [Licencia MIT](./LICENSE). Los nombres de los sitios, las marcas, el contenido de vídeo y los servicios pertenecen a sus respectivos propietarios. Este proyecto no tiene ninguna afiliación oficial con DeepSeek, Bilibili, Douyin, Tencent Video, Kuaishou, Twitch, Netflix, YouTube ni TikTok.
+El código está licenciado bajo la [Licencia MITNC-1.1](./LICENSE). Los nombres de los sitios, las marcas, el contenido de vídeo y los servicios pertenecen a sus respectivos propietarios. Este proyecto no tiene ninguna afiliación oficial con DeepSeek, Bilibili, Douyin, Tencent Video, Kuaishou, Twitch, Netflix, YouTube ni TikTok.

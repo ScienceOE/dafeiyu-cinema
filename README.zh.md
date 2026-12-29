@@ -6,7 +6,7 @@
 
 一个开源的 DeepSeek Harness 侧栏观影插件。点 DSH 左侧栏的「大肥鱼影院」，从八个视频／直播站点里挑一个频道，就能在 DSH 主工作区里登录、搜索和看视频。
 
-> 包名 **`dafeiyu-cinema`** · MIT 许可。不是 DeepSeek 官方插件，与各视频平台也没有官方关联。
+> 包名 **`dafeiyu-cinema`** · MITNC-1.1 许可。不是 DeepSeek 官方插件，与各视频平台也没有官方关联。
 >
 > **先按你的 DSH 版本选构建：**
 >
@@ -17,7 +17,7 @@
 >
 > **两个构建只装一个。** 直接运行 `npm install dafeiyu-cinema` 会安装 npm `latest`，那是官方 DSH `0.3.0-rc.5` 的构建。DSH Desktop `0.4.0-rc.1` 请用 `dafeiyu-cinema@next`、`dafeiyu-cinema@1.7.2`，或 GitHub Release `v1.7.2`。
 >
-> **个人项目**：由作者独自开发和维护，不接受外部开发、维护、Pull Request、共同维护、代为维护或功能请求。GitHub Issues 和 Discussions 已关闭。你可以按 MIT 许可自行 Fork 使用，但上游不会合并外部修改。
+> **个人项目**：由作者独自开发和维护，不接受外部开发、维护、Pull Request、共同维护、代为维护或功能请求。GitHub Issues 和 Discussions 已关闭。你可以按 MITNC-1.1 许可自行 Fork 使用，但上游不会合并外部修改。
 >
 > **维护范围**：本项目为个人维护的开源插件，仅保证作者已验证的环境。其他系统、浏览器或网站环境下出现安装和运行问题，请自行排查、fork 修改，或交给本地 agent 协助处理。作者不提供个别环境适配、功能请求或维护支持。
 
@@ -165,10 +165,10 @@ DSH `0.3.0-rc.4` 是旧版本：请使用单独的 Release `v1.6.0-dsh0.3.0-rc.4
 
 ## 个人项目与维护
 
-这是作者自己开发着玩的个人项目，**不接受别人的开发、维护、Pull Request、共同维护或代为维护**，也不处理功能请求。GitHub Issues、Discussions、Projects 和 Wiki 均已关闭。代码采用 MIT 许可，你可以自行 Fork 修改，但上游不会合并外部改动。
+这是作者自己开发着玩的个人项目，**不接受别人的开发、维护、Pull Request、共同维护或代为维护**，也不处理功能请求。GitHub Issues、Discussions、Projects 和 Wiki 均已关闭。代码采用 MITNC-1.1 许可，你可以自行 Fork 修改，但上游不会合并外部改动。
 
 作者本地维护时会使用临时 `DSH_HOME` 与独立浏览器资料目录验证，不使用真实账号或生产 Cookie 做自动化测试；提交日志、截图、录制或测试数据前会移除个人账号、头像昵称、推荐内容、本机用户名／路径、会话 ID、令牌和其他隐私信息。
 
 ## 许可
 
-代码采用 [MIT License](./LICENSE) 许可。站点品牌、视频内容及其服务归各权利人所有；本项目与 DeepSeek、哔哩哔哩、抖音、腾讯视频、快手、Twitch、Netflix、YouTube、TikTok 没有官方关联。
+代码采用 [MITNC-1.1 License](./LICENSE) 许可。站点品牌、视频内容及其服务归各权利人所有；本项目与 DeepSeek、哔哩哔哩、抖音、腾讯视频、快手、Twitch、Netflix、YouTube、TikTok 没有官方关联。

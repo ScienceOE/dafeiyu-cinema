@@ -1,6 +1,6 @@
 # Dafeiyu Cinema — quick guide
 
-Dafeiyu Cinema is a personal hobby plugin for DeepSeek Harness. It is not an official DeepSeek plugin. The author develops and maintains it alone and does not accept outside development, maintenance, pull requests, co-maintenance, or feature requests. You may fork it under MIT for your own use.
+Dafeiyu Cinema is a personal hobby plugin for DeepSeek Harness. It is not an official DeepSeek plugin. The author develops and maintains it alone and does not accept outside development, maintenance, pull requests, co-maintenance, or feature requests. You may fork it under MITNC-1.1 for your own use.
 
 **Support scope:** This is a personally maintained open-source plugin, and only environments verified by the author are guaranteed. For installation or runtime issues on other systems, browsers, or sites, please troubleshoot them yourself, fork and modify the project, or ask a local agent for help. The author does not provide individual environment adaptation, feature requests, or maintenance support.
 
