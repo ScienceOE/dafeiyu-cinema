@@ -767,9 +767,126 @@ function captureProcessOutput(executable, args, timeoutMs = 4000) {
   })
 }
 
+function windowsPowerShell() {
+  return path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+}
+
+function fileReplaceAtomically(file, contents) {
+  const temporary = file + '.' + process.pid + '.' + Math.random().toString(36).slice(2) + '.tmp'
+  try {
+    fs.writeFileSync(temporary, contents, { mode: 0o600 })
+    fs.renameSync(temporary, file)
+  } catch (error) {
+    try { fs.rmSync(temporary, { force: true }) } catch {}
+    throw error
+  }
+}
+
+function mainBrowserProcess(commandLine) {
+  const args = typeof commandLine === 'string' && commandLine
+    ? (commandLine.includes('\0') ? commandLine.split('\0').filter(Boolean) : splitWindowsCommandLine(commandLine))
+    : []
+  if (!args.length) return false
+  for (let index = 0; index < args.length; index++) {
+    if (args[index] === '--type' || args[index].startsWith('--type=')) return false
+  }
+  return /(?:msedge|chrome|chromium|microsoft edge)(?:\.exe)?$/iu.test(path.basename(args[0]))
+}
+
+async function listProfileBrowserProcesses(profileDirectory) {
+  const found = []
+  const seen = new Set()
+  const add = (pid, commandLine) => {
+    if (!Number.isInteger(pid) || pid <= 0 || seen.has(pid)) return
+    if (!mainBrowserProcess(commandLine) || !commandLineUsesProfile(commandLine, profileDirectory)) return
+    seen.add(pid)
+    found.push(pid)
+  }
+  if (process.platform === 'win32') {
+    const script = "$ErrorActionPreference='SilentlyContinue'; "
+      + "$list = @(Get-CimInstance Win32_Process -Filter \"Name='msedge.exe' OR Name='chrome.exe'\" | Where-Object { $_.CommandLine -and $_.CommandLine -match '--user-data-dir' } | ForEach-Object { @{ pid=[int]$_.ProcessId; commandLine=[string]$_.CommandLine } }); "
+      + "[Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $list -Compress -Depth 3))))"
+    const encoded = (await captureProcessOutput(windowsPowerShell(), ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], 8000)).trim()
+    if (encoded && /^[A-Za-z0-9+/]+={0,2}$/u.test(encoded)) {
+      try {
+        const decoded = Buffer.from(encoded, 'base64').toString('utf8')
+        const parsed = decoded ? JSON.parse(decoded) : []
+        for (const item of Array.isArray(parsed) ? parsed : [parsed]) {
+          if (item && typeof item === 'object') add(Number(item.pid), String(item.commandLine || ''))
+        }
+      } catch {}
+    }
+  } else if (process.platform === 'linux') {
+    try {
+      for (const entry of fs.readdirSync('/proc')) {
+        if (!/^\d+$/u.test(entry)) continue
+        try { add(Number(entry), fs.readFileSync(`/proc/${entry}/cmdline`, 'utf8')) } catch {}
+      }
+    } catch {}
+  } else if (process.platform === 'darwin') {
+    const output = await captureProcessOutput('/bin/ps', ['-ax', '-o', 'pid=,command='], 5000)
+    for (const line of output.split(/\r?\n/u)) {
+      const match = /^\s*(\d+)\s+(.+)$/u.exec(line)
+      if (match) add(Number(match[1]), match[2])
+    }
+  }
+  return found
+}
+
+async function listeningPortsOfProcess(pid) {
+  const ports = new Set()
+  const add = (value) => {
+    const port = Number(value)
+    if (Number.isInteger(port) && port > 0 && port < 65536) ports.add(port)
+  }
+  if (process.platform === 'win32') {
+    const script = "$ErrorActionPreference='SilentlyContinue'; "
+      + "Get-NetTCPConnection -OwningProcess " + Number(pid) + " -State Listen | ForEach-Object { [Console]::Out.WriteLine([string]$_.LocalPort) }"
+    const output = await captureProcessOutput(windowsPowerShell(), ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], 5000)
+    for (const line of output.split(/\r?\n/u)) if (/^\d+$/u.test(line.trim())) add(line.trim())
+  } else if (process.platform === 'linux') {
+    const inodes = new Set()
+    try {
+      for (const fd of fs.readdirSync(`/proc/${pid}/fd`)) {
+        try {
+          const link = fs.readlinkSync(`/proc/${pid}/fd/${fd}`)
+          const match = /^socket:\[(\d+)\]$/u.exec(link)
+          if (match) inodes.add(match[1])
+        } catch {}
+      }
+    } catch {}
+    if (inodes.size) {
+      for (const table of ['/proc/net/tcp', '/proc/net/tcp6']) {
+        let lines = []
+        try { lines = fs.readFileSync(table, 'utf8').split(/\r?\n/u) } catch {}
+        for (const line of lines) {
+          const fields = line.trim().split(/\s+/u)
+          if (fields.length < 10 || fields[3] !== '0A' || !inodes.has(fields[9])) continue
+          add(parseInt(fields[1].split(':').slice(-1)[0], 16))
+        }
+      }
+    }
+  } else if (process.platform === 'darwin') {
+    const output = await captureProcessOutput('/usr/sbin/lsof', ['-a', '-p', String(pid), '-iTCP', '-sTCP:LISTEN', '-Pn'], 5000)
+    for (const match of output.matchAll(/:(\d+)\s+\(LISTEN\)/gu)) add(match[1])
+  }
+  return [...ports]
+}
+
+async function devToolsVersionForPort(port) {
+  let version
+  try { version = await fetchJsonWithTimeout(`http://127.0.0.1:${port}/json/version`, 1800) } catch { return undefined }
+  try {
+    const parsed = new URL(version?.webSocketDebuggerUrl || '')
+    const loopback = ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(parsed.hostname)
+    if (!loopback || !['ws:', 'wss:'].includes(parsed.protocol) || Number(parsed.port) !== Number(port)) return undefined
+  } catch { return undefined }
+  return version
+}
+
 async function processCommandLine(pid) {
   if (process.platform === 'win32') {
-    const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+    const powershell = windowsPowerShell()
     // Windows PowerShell 5.1 writes redirected stdout in the console code page,
     // not UTF-8. Base64 the UTF-8 bytes so non-ASCII user/profile paths survive.
     const script = `$ErrorActionPreference='Stop'; $p=Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}' -ErrorAction SilentlyContinue; if($p -and $p.CommandLine){[Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$p.CommandLine)))}`
@@ -1050,6 +1167,10 @@ class CinemaHost {
     } catch (error) {
       if (error?.code === 'browser-reconnect-unverified') throw error
     }
+    if (!previousProcessUnverified) {
+      const recovered = await this.recoverLingeringBrowsers()
+      if (recovered) return recovered
+    }
     if (previousProcessUnverified) {
       throw Object.assign(new Error('The previous private browser process could not be verified; it was left untouched'), { code: 'browser-reconnect-unverified' })
     }
@@ -1080,7 +1201,7 @@ class CinemaHost {
     })
     let port
     try {
-      for (let i = 0; i < 180; i++) {
+      for (let i = 0; i < 280; i++) {
         if (this.disposed) throw Object.assign(new Error('Cinema host is disposed'), { code: 'host-disposed' })
         if (spawnError) break
         if (child.exitCode !== null) throw new Error('Persistent browser exited during startup (' + child.exitCode + ')')
@@ -1088,7 +1209,7 @@ class CinemaHost {
         if (port > 0) break
         await sleep(75)
       }
-      if (spawnError || !port) throw new Error(spawnError ? 'Persistent browser could not be started' : 'Persistent browser did not start')
+      if (spawnError || !port) throw new Error(spawnError ? 'Persistent browser could not be started' : 'Persistent browser did not expose a DevTools port in time')
       if (this.disposed) throw Object.assign(new Error('Cinema host is disposed'), { code: 'host-disposed' })
       const cdp = await this.connectBrowser(child, child.pid, port)
       if (this.disposed) {
@@ -1105,7 +1226,7 @@ class CinemaHost {
           }
         }
       } catch {}
-      try { fs.writeFileSync(pidFile, String(child.pid), { mode: 0o600 }) } catch {}
+      try { fileReplaceAtomically(pidFile, String(child.pid)) } catch {}
       return cdp
     } catch (error) {
       try { child.kill() } catch {}
@@ -1118,6 +1239,74 @@ class CinemaHost {
       try { stale?.close() } catch {}
       if (['browser-start-failed', 'browser-missing', 'browser-reconnect-unverified', 'host-disposed'].includes(error?.code)) throw error
       throw Object.assign(new Error('Persistent browser failed to start'), { code: 'browser-start-failed', cause: error })
+    }
+  }
+
+  async writeBrowserState(pid, port) {
+    const directory = this.profileDirectory
+    this.pidFile = path.join(directory, 'browser.pid')
+    try { fileReplaceAtomically(this.pidFile, String(pid)) } catch {}
+    try {
+      const version = await devToolsVersionForPort(port)
+      if (!version) return
+      const target = new URL(version.webSocketDebuggerUrl)
+      fileReplaceAtomically(path.join(directory, 'DevToolsActivePort'), `${port}\n${target.pathname}\n`)
+    } catch {}
+  }
+
+  async recoverLingeringBrowsers() {
+    const candidates = await listProfileBrowserProcesses(this.profileDirectory)
+    for (const pid of candidates) {
+      if (pid === process.pid) continue
+      const stale = new AdoptedBrowser(pid, this.profileDirectory)
+      if (!stale.probe()) continue
+      this.logger.warn('Dafeiyu Cinema: found a lingering private browser for this profile; trying to recover it')
+      const ports = await listeningPortsOfProcess(pid)
+      for (const port of ports) {
+        const version = await devToolsVersionForPort(port)
+        if (!version) continue
+        this.child = stale
+        try {
+          const cdp = await this.connectBrowser(stale, pid, port)
+          await this.writeBrowserState(pid, port)
+          this.logger.warn('Dafeiyu Cinema: reattached to the lingering private browser')
+          return cdp
+        } catch (error) {
+          if (this.child === stale) this.child = undefined
+          const lost = this.cdp
+          this.cdp = undefined
+          this.browserInfo = undefined
+          this.engine = undefined
+          this.restoreError = undefined
+          this.restoreMode = undefined
+          try { lost?.close() } catch {}
+          this.logger.warn('Dafeiyu Cinema: could not reattach to the lingering browser (' + (error?.message || String(error)) + '); closing it')
+        }
+      }
+      await this.closeLingeringBrowser(stale, ports)
+    }
+    return undefined
+  }
+
+  async closeLingeringBrowser(stale, ports) {
+    for (const port of ports) {
+      const version = await devToolsVersionForPort(port)
+      if (!version) continue
+      let cdp
+      try {
+        cdp = await Cdp.connect(version.webSocketDebuggerUrl, () => {}, () => {})
+        await cdp.send('Browser.close', {}, undefined, 3000)
+        this.logger.warn('Dafeiyu Cinema: asked the lingering private browser to close')
+      } catch {} finally {
+        try { cdp?.close() } catch {}
+      }
+      const deadline = Date.now() + 2500
+      while (stale.probe() && Date.now() < deadline) await sleep(80)
+      if (!stale.probe()) return
+    }
+    if (stale.probe()) await stopBrowserProcess(stale, 2000)
+    if (stale.probe()) {
+      throw Object.assign(new Error('The lingering private browser could not be stopped safely'), { code: 'browser-reconnect-unverified' })
     }
   }
 
@@ -1232,7 +1421,7 @@ class CinemaHost {
       tab.subscribers.clear()
     }
     this.tabs.clear()
-    if (this.pidFile) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
+    if (this.pidFile && !browserProcessAlive(child)) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
     if (!this.disposed && !quiet && !intentional) this.logger.warn('Dafeiyu Cinema: persistent browser stopped unexpectedly')
   }
 
@@ -1786,7 +1975,7 @@ class CinemaHost {
     if (oldChild && this.child === oldChild) this.handleBrowserExit(oldChild, -1, 'restart', true)
     else { this.cdp = undefined; try { oldCdp?.close() } catch {} }
     if (oldChild) await stopBrowserProcess(oldChild, 2000)
-    if (this.pidFile) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
+    if (this.pidFile && (!oldChild || !browserProcessAlive(oldChild))) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
   }
 
   async retry(platform, viewport) {
@@ -1917,7 +2106,7 @@ class CinemaHost {
       this.navigatorPlatform = undefined
       this.restoreError = undefined
       this.restoreMode = undefined
-      if (this.pidFile) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
+      if (this.pidFile && (!child || !browserProcessAlive(child))) { try { fs.rmSync(this.pidFile, { force: true }) } catch {} }
       this.releasing = undefined
     }
     return { snapshotSaved, ...this.lifecycleResult() }
@@ -2179,6 +2368,7 @@ module.exports = {
   CinemaHost, CookieVault, SecretBox, API_PREFIX, RETENTION_DAYS, RETENTION_MS, HOME, POPUP_COMPAT_SCRIPT,
   MEDIA_CONTROL_SCRIPT, PAUSE_SCRIPT, RESUME_SCRIPT, AdoptedBrowser, browserIdentity, isBrowserControlError,
   commandLineUsesProfile, processCommandLine, splitWindowsCommandLine, browserProcessAlive, stopBrowserProcess,
+  mainBrowserProcess, listProfileBrowserProcesses, listeningPortsOfProcess, devToolsVersionForPort, fileReplaceAtomically,
   FRAME_INTERVAL_MS, ACTIVE_FRAME_INTERVAL_MS, ACTIVE_FRAME_GAP_MS, ACTIVE_FRAME_HOLD_MS, INPUT_LOW_LATENCY_MS, NAVIGATION_LOW_LATENCY_MS,
   IDLE_TAB_TTL_MS, IDLE_TAB_SWEEP_MS,
   executableCandidates, findBrowser, isEdgeExecutable, isEdgeBrowser, browserProfileDirectory,
