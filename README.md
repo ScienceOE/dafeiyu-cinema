@@ -13,9 +13,9 @@ An open-source sidebar cinema plugin for DeepSeek Harness. Click **Dafeiyu Cinem
 > | Your DSH | Package to install | npm tag | GitHub Release |
 > | --- | --- | --- | --- |
 > | Official `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `latest` | `v1.7.2-dsh0.3.0-rc.5` |
-> | DSH Desktop `0.4.0-rc.1` development build | `dafeiyu-cinema@1.7.2` | `next` | `v1.7.2` |
+> | DSH Desktop `0.4.1-alpha.1` development build | `dafeiyu-cinema@1.7.3` | `next` | `v1.7.3` |
 >
-> **Install only one build.** A bare `npm install dafeiyu-cinema` installs npm `latest`, which is the build for official DSH `0.3.0-rc.5`. For DSH Desktop `0.4.0-rc.1`, use `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.2`, or the `v1.7.2` GitHub Release.
+> **Install only one build.** A bare `npm install dafeiyu-cinema` installs npm `latest`, which is the build for official DSH `0.3.0-rc.5`. For DSH Desktop `0.4.1-alpha.1`, use `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.3`, or the `v1.7.3` GitHub Release.
 >
 > **Personal project:** developed and maintained solely by its author. External development, maintenance, pull requests, co-maintenance, and offers to take over maintenance are not accepted. GitHub Issues and Discussions are closed. You are welcome to fork it under the MITNC-1.1 License for your own use, but upstream will not merge outside changes.
 >
@@ -56,7 +56,7 @@ The plugin only opens each site's own pages in a local browser. It does not prox
 
 ### Requirements
 
-- Windows. The `1.7.2` package replaces the homepage illustration and updates its cache version; the remaining runtime stays on the `1.7.1`/`1.7.0` baseline verified on the DSH Desktop `0.4.0-rc.1` development build. `engines.dsh` is `^0.4.0-alpha.1`.
+- Windows. `1.7.3` updates `engines.dsh` to `^0.4.1-alpha.1` and refreshes the documentation and package version; runtime logic is unchanged from `1.7.2` (which replaced the homepage illustration and updated its cache version). The baseline is verified on DSH Desktop `0.4.1-alpha.1`.
 - Microsoft Edge or Google Chrome must be installed locally. There is no public CDN, runtime npm dependency, or install script. macOS, Linux, and other desktop platforms have not been individually verified in a real GUI.
 
 ### Install from npm
@@ -64,9 +64,9 @@ The plugin only opens each site's own pages in a local browser. It does not prox
 | Your DSH | Command | Installs |
 | --- | --- | --- |
 | Official `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` or `npm install dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `1.7.2-dsh0.3.0-rc.5` |
-| DSH Desktop `0.4.0-rc.1` development build | `npm install dafeiyu-cinema@next` or `npm install dafeiyu-cinema@1.7.2` | `1.7.2` |
+| DSH Desktop `0.4.1-alpha.1` development build | `npm install dafeiyu-cinema@next` or `npm install dafeiyu-cinema@1.7.3` | `1.7.3` |
 
-A bare `npm install dafeiyu-cinema` is the same as `@latest`: it installs the official DSH `0.3.0-rc.5` build, **not** the DSH Desktop `0.4.0-rc.1` build.
+A bare `npm install dafeiyu-cinema` is the same as `@latest`: it installs the official DSH `0.3.0-rc.5` build, **not** the DSH Desktop `0.4.1-alpha.1` build.
 
 ### Install from GitHub source
 
@@ -82,15 +82,15 @@ npm pack
 
 This creates `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz`.
 
-**DSH Desktop `0.4.0-rc.1` development build → package `dafeiyu-cinema@1.7.2`** (Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2); branch `main`):
+**DSH Desktop `0.4.1-alpha.1` development build → package `dafeiyu-cinema@1.7.3`** (Release [`v1.7.3`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.3); branch `main`):
 
 ```powershell
-git clone --branch v1.7.2 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.3 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-This creates `dafeiyu-cinema-1.7.2.tgz`.
+This creates `dafeiyu-cinema-1.7.3.tgz`.
 
 Then install the generated archive for your DSH version through DSH's plugin manager (local archive). Alternatively, use the local-directory install option on the checked-out repository root containing `package.json`, then enable **Dafeiyu Cinema**. Install only one build. Do not hand-edit the profile's `package.json` or `cordis.patch.yml`.
 
@@ -99,7 +99,7 @@ Then install the generated archive for your DSH version through DSH's plugin man
 | Your DSH | Download this asset |
 | --- | --- |
 | Official `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz` |
-| DSH Desktop `0.4.0-rc.1` development build | Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2) → `dafeiyu-cinema-1.7.2.tgz` |
+| DSH Desktop `0.4.1-alpha.1` development build | Release [`v1.7.3`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.3) → `dafeiyu-cinema-1.7.3.tgz` |
 
 Install the downloaded `.tgz` through DSH's plugin manager (local archive).
 
@@ -152,6 +152,7 @@ Secure rendering needs a reasonably recent browser and Web APIs. The plugin has 
 
 Development and verification use temporary profile directories, self-owned loopback test pages, and **synthetic cookies**, never real account cookies or credentials. The following is a hand-maintained summary, not a complete test suite shipped with the package.
 
+- **DSH `0.4.1-alpha.1` compatibility (2026-12-30):** `1.7.3` only updates `engines.dsh` to `^0.4.1-alpha.1` and refreshes the documentation and package version; runtime logic is unchanged from `1.7.2`. On the Windows desktop DSH `0.4.1-alpha.1`, the plugin is confirmed enabled and active, the Host route `/dafeiyu-cinema/api` is registered behind authentication, and both the main panel and sidebar entry are registered and active. Site playback, input, audio, and sign-in retention were not re-accepted item by item in this pass.
 - **1.7.0 memory lifecycle and event scoping:** real DSH Desktop `0.4.0-rc.1` development build + Edge acceptance verified opening channels and live frames, closing the current channel and all channels with confirmation/cancel, full private-browser release with the process count returning to zero, warm reuse within the idle window, cold relaunch, and closing the last channel from the toolbar. Isolated real-Edge tests covered synthetic-cookie final snapshots and restore across relaunch, the 15-minute idle-release path with an accelerated timer, explicit close/relaunch/close-all, navigation error classification, `Runtime.evaluate` without Runtime events, and on-demand Network monitoring. Under a synthetic noisy-background benchmark, CDP events fell about 97.6% and Host CPU about 88%; foreground frame cadence did not show a measured improvement. Long-duration multi-site stress, audio/input regression at all eight sites, and real-account server-side session retention were not revalidated.
 - **DSH `0.4.0-rc.1` development build compatibility (2026-12-27):** the unchanged `1.6.0` package is compatible with the DSH Desktop `0.4.0-rc.1` development build update in the verified Windows + Edge environment. Runtime inspection confirmed that the plugin was enabled and active; a real-window smoke test opened the cinema home showing all eight channels and a Bilibili channel displaying its real page with live frame updates. Only this smoke test was run on `rc.1`; other sites, input, audio, video playback, login retention, and error recovery were not re-tested item by item. The official DSH `0.3.0-rc.5` compatibility build is versioned, accepted, and released separately.
 - **1.5.2 localization:** English, Simplified Chinese, Korean, Russian, and Spanish dictionaries have identical key sets. Language switching and localized plugin detail documents were verified in isolated DSH environments; English is the repository home page.

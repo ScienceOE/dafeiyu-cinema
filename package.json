@@ -1,6 +1,6 @@
 {
   "name": "dafeiyu-cinema",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "Dafeiyu Cinema: eight video and live-streaming sites in a DSH sidebar panel.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -17,7 +17,7 @@
   },
   "homepage": "https://github.com/ScienceOE/dafeiyu-cinema#readme",
   "engines": {
-    "dsh": "^0.4.0-alpha.1"
+    "dsh": "^0.4.1-alpha.1"
   },
   "exports": {
     ".": "./index.js",

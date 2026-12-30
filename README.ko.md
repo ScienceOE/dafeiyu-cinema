@@ -13,9 +13,9 @@ DeepSeek Harness용 오픈 소스 사이드바 시네마 플러그인입니다. 
 > | 사용 중인 DSH | 설치할 패키지 | npm 태그 | GitHub Release |
 > | --- | --- | --- | --- |
 > | 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `latest` | `v1.7.2-dsh0.3.0-rc.5` |
-> | DSH Desktop `0.4.0-rc.1` 개발 빌드 | `dafeiyu-cinema@1.7.2` | `next` | `v1.7.2` |
+> | DSH Desktop `0.4.1-alpha.1` 개발 빌드 | `dafeiyu-cinema@1.7.3` | `next` | `v1.7.3` |
 >
-> **빌드는 하나만 설치하세요.** 버전을 지정하지 않은 `npm install dafeiyu-cinema`는 npm `latest`를 설치하며, 이는 공식 DSH `0.3.0-rc.5`용 빌드입니다. DSH Desktop `0.4.0-rc.1`에는 `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.2` 또는 GitHub Release `v1.7.2`을 사용하세요.
+> **빌드는 하나만 설치하세요.** 버전을 지정하지 않은 `npm install dafeiyu-cinema`는 npm `latest`를 설치하며, 이는 공식 DSH `0.3.0-rc.5`용 빌드입니다. DSH Desktop `0.4.1-alpha.1`에는 `dafeiyu-cinema@next`, `dafeiyu-cinema@1.7.3` 또는 GitHub Release `v1.7.3`을 사용하세요.
 >
 > **개인 프로젝트:** 이 프로젝트는 작성자 한 사람이 직접 개발하고 유지 관리합니다. 외부인의 개발, 유지 관리, 풀 리퀘스트, 공동 유지 관리 및 유지 관리 인수 제안은 받지 않습니다. GitHub Issues와 Discussions는 닫혀 있습니다. MITNC-1.1 라이선스에 따라 자신의 용도로 포크하는 것은 환영하지만, 업스트림에서는 외부 변경 사항을 병합하지 않습니다.
 >
@@ -56,7 +56,7 @@ DeepSeek Harness용 오픈 소스 사이드바 시네마 플러그인입니다. 
 
 ### 요구 사항
 
-- Windows. `1.7.2`는 홈 일러스트와 이미지 캐시 버전을 갱신하며, 나머지 런타임 로직은 DSH Desktop `0.4.0-rc.1` 개발 빌드에서 검증된 `1.7.1`/`1.7.0` 기준선과 같습니다. `engines.dsh`는 `^0.4.0-alpha.1`입니다.
+- Windows. `1.7.3`은 `engines.dsh`를 `^0.4.1-alpha.1`로 갱신하고 문서와 패키지 버전만 새로 고쳤으며, 런타임 로직은 `1.7.2`와 같습니다(`1.7.2`는 홈 일러스트와 이미지 캐시 버전을 갱신). 기준선은 DSH Desktop `0.4.1-alpha.1`에서 검증했습니다.
 - Microsoft Edge 또는 Google Chrome이 로컬에 설치되어 있어야 합니다. 공개 CDN, 런타임 npm 의존성 또는 설치 스크립트는 없습니다. macOS, Linux 등 다른 데스크톱 플랫폼은 실제 GUI에서 개별적으로 검증되지 않았습니다.
 
 ### npm에서 설치
@@ -64,9 +64,9 @@ DeepSeek Harness용 오픈 소스 사이드바 시네마 플러그인입니다. 
 | 사용 중인 DSH | 명령 | 설치되는 버전 |
 | --- | --- | --- |
 | 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` 또는 `npm install dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `1.7.2-dsh0.3.0-rc.5` |
-| DSH Desktop `0.4.0-rc.1` 개발 빌드 | `npm install dafeiyu-cinema@next` 또는 `npm install dafeiyu-cinema@1.7.2` | `1.7.2` |
+| DSH Desktop `0.4.1-alpha.1` 개발 빌드 | `npm install dafeiyu-cinema@next` 또는 `npm install dafeiyu-cinema@1.7.3` | `1.7.3` |
 
-버전을 지정하지 않은 `npm install dafeiyu-cinema`는 `@latest`와 같으며, 공식 DSH `0.3.0-rc.5` 빌드를 설치합니다. DSH Desktop `0.4.0-rc.1` 빌드가 **아닙니다**.
+버전을 지정하지 않은 `npm install dafeiyu-cinema`는 `@latest`와 같으며, 공식 DSH `0.3.0-rc.5` 빌드를 설치합니다. DSH Desktop `0.4.1-alpha.1` 빌드가 **아닙니다**.
 
 ### GitHub 소스에서 설치
 
@@ -82,15 +82,15 @@ npm pack
 
 `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz`가 생성됩니다.
 
-**DSH Desktop `0.4.0-rc.1` 개발 빌드 → 패키지 `dafeiyu-cinema@1.7.2`** (Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2), 브랜치 `main`):
+**DSH Desktop `0.4.1-alpha.1` 개발 빌드 → 패키지 `dafeiyu-cinema@1.7.3`** (Release [`v1.7.3`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.3), 브랜치 `main`):
 
 ```powershell
-git clone --branch v1.7.2 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.3 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-`dafeiyu-cinema-1.7.2.tgz`가 생성됩니다.
+`dafeiyu-cinema-1.7.3.tgz`가 생성됩니다.
 
 DSH 플러그인 관리자에서 해당 버전용으로 생성된 `.tgz`를 로컬 아카이브로 설치하세요. 또는 `package.json`이 있는 체크아웃된 저장소 루트를 로컬 디렉터리로 설치한 뒤 **Dafeiyu Cinema**를 활성화하세요. 빌드는 하나만 설치하세요. 프로필의 `package.json`이나 `cordis.patch.yml`을 직접 수정하지 마세요.
 
@@ -99,7 +99,7 @@ DSH 플러그인 관리자에서 해당 버전용으로 생성된 `.tgz`를 로�
 | 사용 중인 DSH | 내려받을 파일 |
 | --- | --- |
 | 공식 `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz` |
-| DSH Desktop `0.4.0-rc.1` 개발 빌드 | Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2) → `dafeiyu-cinema-1.7.2.tgz` |
+| DSH Desktop `0.4.1-alpha.1` 개발 빌드 | Release [`v1.7.3`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.3) → `dafeiyu-cinema-1.7.3.tgz` |
 
 내려받은 `.tgz`를 DSH 플러그인 관리자에서 로컬 아카이브로 설치하세요.
 
@@ -152,6 +152,7 @@ DSH `0.3.0-rc.4`는 이전 버전입니다. 별도 Release `v1.6.0-dsh0.3.0-rc.4
 
 개발 및 검증에는 임시 프로필 디렉터리, 작성자가 직접 소유한 루프백 테스트 페이지, **합성 쿠키**만 사용하며 실제 계정 쿠키나 자격 증명은 사용하지 않습니다. 다음은 직접 관리하는 요약이며, 패키지에 포함된 완전한 테스트 스위트가 아닙니다.
 
+- **DSH `0.4.1-alpha.1` 호환성(2026-12-30):** `1.7.3`은 `engines.dsh`를 `^0.4.1-alpha.1`로 갱신하고 문서와 패키지 버전만 새로 고쳤으며 런타임 로직은 `1.7.2`와 같습니다. Windows 데스크톱 DSH `0.4.1-alpha.1`에서 플러그인이 활성화되어 active 상태임을 확인했고, Host 경로 `/dafeiyu-cinema/api`가 인증 보호와 함께 등록되었으며 메인 패널과 사이드바 항목도 등록되어 활성 상태입니다. 이번에는 사이트 재생, 입력, 오디오, 로그인 유지 항목을 다시 일일이 검증하지 않았습니다.
 - **1.7.0 메모리 수명 주기 및 이벤트 범위 축소:** 실제 DSH Desktop `0.4.0-rc.1` 개발 빌드 + Edge 인수 테스트에서 채널 열기와 실시간 화면, 현재 채널 및 전체 채널 닫기와 확인/취소, 비공개 브라우저 전체 해제 후 프로세스 수 0 복귀, 유휴 유지 시간 안의 기존 페이지 재사용, 절전 후 콜드 재시작, 도구 모음에서 마지막 채널 닫기를 확인했습니다. 격리된 실제 Edge 테스트에서는 합성 쿠키의 최종 스냅샷과 재시작 후 복원, 단축 타이머로 실행한 15분 유휴 해제 경로, 명시적 닫기/재시작/전체 닫기, 탐색 오류 분류, Runtime 이벤트 없이 `Runtime.evaluate` 실행, 주문형 Network 모니터링을 다뤘습니다. 합성 고잡음 백그라운드 벤치마크에서는 CDP 이벤트가 약 97.6%, Host CPU가 약 88% 감소했으나 전경 프레임 간격의 뚜렷한 개선은 측정되지 않았습니다. 장시간 다중 사이트 부하, 8개 사이트 전체의 입력/오디오 회귀, 실제 계정의 서버 측 세션 유지는 다시 검증하지 않았습니다.
 - **DSH `0.4.0-rc.1` 개발 빌드 호환성(2026-12-27):** 코드를 변경하거나 설치 패키지를 다시 배포하지 않은 `1.6.0`이 작성자가 검증한 Windows + Edge 환경에서 DSH Desktop `0.4.0-rc.1` 개발 빌드 업데이트와 호환됨을 확인했습니다. 런타임 검사에서 플러그인이 활성화되었고 상태가 active임을 확인했습니다. 실제 창 스모크 테스트에서는 8개 채널이 표시된 영화관 홈과 Bilibili 채널을 열었으며, 실제 페이지가 정상적으로 표시되고 화면이 실시간으로 갱신되었습니다. 이번에는 `rc.1`에서 이 스모크 테스트만 수행했으며 다른 사이트, 입력, 오디오, 동영상 재생, 로그인 유지 또는 오류 복구를 항목별로 다시 테스트하지 않았습니다. 공식 DSH `0.3.0-rc.5` 호환 빌드는 별도로 버전이 지정되어 검증되고 게시됩니다.
 - **1.5.2 현지화:** 영어, 중국어 간체, 한국어, 러시아어, 스페인어 사전은 동일한 키 집합을 가집니다. 격리된 DSH 환경에서 언어 전환과 현지화된 플러그인 상세 문서를 검증했습니다. 저장소 홈 페이지는 영어입니다.

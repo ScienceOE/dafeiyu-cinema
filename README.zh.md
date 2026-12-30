@@ -13,9 +13,9 @@
 > | 你的 DSH | 安装这个包 | npm 标签 | GitHub Release |
 > | --- | --- | --- | --- |
 > | 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | `dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `latest` | `v1.7.2-dsh0.3.0-rc.5` |
-> | DSH Desktop `0.4.0-rc.1` 开发版构建 | `dafeiyu-cinema@1.7.2` | `next` | `v1.7.2` |
+> | DSH Desktop `0.4.1-alpha.1` 开发版构建 | `dafeiyu-cinema@1.7.3` | `next` | `v1.7.3` |
 >
-> **两个构建只装一个。** 直接运行 `npm install dafeiyu-cinema` 会安装 npm `latest`，那是官方 DSH `0.3.0-rc.5` 的构建。DSH Desktop `0.4.0-rc.1` 请用 `dafeiyu-cinema@next`、`dafeiyu-cinema@1.7.2`，或 GitHub Release `v1.7.2`。
+> **两个构建只装一个。** 直接运行 `npm install dafeiyu-cinema` 会安装 npm `latest`，那是官方 DSH `0.3.0-rc.5` 的构建。DSH Desktop `0.4.1-alpha.1` 请用 `dafeiyu-cinema@next`、`dafeiyu-cinema@1.7.3`，或 GitHub Release `v1.7.3`。
 >
 > **个人项目**：由作者独自开发和维护，不接受外部开发、维护、Pull Request、共同维护、代为维护或功能请求。GitHub Issues 和 Discussions 已关闭。你可以按 MITNC-1.1 许可自行 Fork 使用，但上游不会合并外部修改。
 >
@@ -56,7 +56,7 @@
 
 ### 运行环境
 
-- Windows。`1.7.2` 更换首页插画并更新素材缓存版本；其余运行逻辑沿用已在 DSH Desktop `0.4.0-rc.1` 开发版构建上验证的 `1.7.1`／`1.7.0` 基线。`engines.dsh` 为 `^0.4.0-alpha.1`。
+- Windows。`1.7.3` 将 `engines.dsh` 更新为 `^0.4.1-alpha.1` 并刷新文档与安装包版本，运行逻辑与 `1.7.2` 相同（`1.7.2` 更换首页插画并更新素材缓存版本）；基线已在 DSH Desktop `0.4.1-alpha.1` 上验证。
 - 本机需要安装 Microsoft Edge 或 Google Chrome；没有公共 CDN、运行时 npm 依赖或安装脚本。macOS、Linux 等其他桌面平台未逐一实机验证。
 
 ### 从 npm 安装
@@ -64,9 +64,9 @@
 | 你的 DSH | 命令 | 安装结果 |
 | --- | --- | --- |
 | 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | `npm install dafeiyu-cinema@latest` 或 `npm install dafeiyu-cinema@1.7.2-dsh0.3.0-rc.5` | `1.7.2-dsh0.3.0-rc.5` |
-| DSH Desktop `0.4.0-rc.1` 开发版构建 | `npm install dafeiyu-cinema@next` 或 `npm install dafeiyu-cinema@1.7.2` | `1.7.2` |
+| DSH Desktop `0.4.1-alpha.1` 开发版构建 | `npm install dafeiyu-cinema@next` 或 `npm install dafeiyu-cinema@1.7.3` | `1.7.3` |
 
-直接运行 `npm install dafeiyu-cinema` 等同于 `@latest`：它会安装官方 DSH `0.3.0-rc.5` 的构建，**不是** DSH Desktop `0.4.0-rc.1` 的构建。
+直接运行 `npm install dafeiyu-cinema` 等同于 `@latest`：它会安装官方 DSH `0.3.0-rc.5` 的构建，**不是** DSH Desktop `0.4.1-alpha.1` 的构建。
 
 ### 从 GitHub 源码安装
 
@@ -82,15 +82,15 @@ npm pack
 
 生成 `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz`。
 
-**DSH Desktop `0.4.0-rc.1` 开发版构建 → 包 `dafeiyu-cinema@1.7.2`**（Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2)；分支 `main`）：
+**DSH Desktop `0.4.1-alpha.1` 开发版构建 → 包 `dafeiyu-cinema@1.7.3`**（Release [`v1.7.3`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.3)；分支 `main`）：
 
 ```powershell
-git clone --branch v1.7.2 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
+git clone --branch v1.7.3 --depth 1 https://github.com/ScienceOE/dafeiyu-cinema.git
 cd dafeiyu-cinema
 npm pack
 ```
 
-生成 `dafeiyu-cinema-1.7.2.tgz`。
+生成 `dafeiyu-cinema-1.7.3.tgz`。
 
 在 DSH 插件管理中使用本地归档安装对应构建生成的 `.tgz`；也可以用本地目录安装，选择包含 `package.json` 的已检出仓库根目录，再启用「大肥鱼影院」。只安装一个构建。不要手动编辑 profile 的 `package.json` 或 `cordis.patch.yml`。
 
@@ -99,7 +99,7 @@ npm pack
 | 你的 DSH | 下载这个附件 |
 | --- | --- |
 | 官方 `@deepseek-ai/dsh@0.3.0-rc.5` | Release [`v1.7.2-dsh0.3.0-rc.5`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2-dsh0.3.0-rc.5) → `dafeiyu-cinema-1.7.2-dsh0.3.0-rc.5.tgz` |
-| DSH Desktop `0.4.0-rc.1` 开发版构建 | Release [`v1.7.2`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.2) → `dafeiyu-cinema-1.7.2.tgz` |
+| DSH Desktop `0.4.1-alpha.1` 开发版构建 | Release [`v1.7.3`](https://github.com/ScienceOE/dafeiyu-cinema/releases/tag/v1.7.3) → `dafeiyu-cinema-1.7.3.tgz` |
 
 在 DSH 插件管理中使用本地归档安装下载的 `.tgz`。
 
@@ -152,6 +152,7 @@ DSH `0.3.0-rc.4` 是旧版本：请使用单独的 Release `v1.6.0-dsh0.3.0-rc.4
 
 开发与验证使用临时资料目录、自有回环测试页和**合成 Cookie**，不使用真实账号的 Cookie 或凭据。以下是人工整理的摘要，不是随包提供的完整测试套件。
 
+- **DSH `0.4.1-alpha.1` 兼容性（2026-12-30）**：`1.7.3` 仅更新 `engines.dsh` 为 `^0.4.1-alpha.1` 并刷新文档与安装包版本，运行逻辑与 `1.7.2` 相同。在 Windows 桌面端 DSH `0.4.1-alpha.1` 中确认插件已启用且状态为 active，Host 路由 `/dafeiyu-cinema/api` 已注册并受鉴权保护，主面板与侧栏入口均已注册且生效；本次未重新逐项验收各站点播放、输入、音频与登录保留。
 - **1.7.0 内存生命周期与事件收敛**：真实 DSH Desktop `0.4.0-rc.1` 开发版构建 + Edge 验收覆盖频道打开与实时画面、关闭当前／全部频道及确认／取消、私有浏览器完整释放并回到 0 个进程、保活窗口内复用原页面、休眠后冷重开，以及从工具栏关闭最后一个频道。隔离真实 Edge 测试覆盖合成 Cookie 的最终快照与重开恢复、使用加速计时的 15 分钟空闲回收路径、显式关闭／重开／全部关闭、导航错误分类、没有启用 Runtime 事件时的 `Runtime.evaluate`，以及按需 Network 监听。在合成的后台高噪声基准中，CDP 事件减少约 97.6%，Host CPU 减少约 88%；未测到前台帧间隔有明确改善。未重新逐项验收长时间多站点压力、八站全部输入／音频回归或真实账号在服务端的会话保持。
 - **DSH `0.4.0-rc.1` 开发版构建兼容性（2026-12-27）**：未修改代码或重发安装包的 `1.6.0` 已确认在作者验证的 Windows + Edge 环境中兼容 DSH Desktop `0.4.0-rc.1` 开发版构建更新。运行时检查确认插件已启用且状态为 active；真实窗口的冒烟测试打开了展示八个频道的影院首页，并打开哔哩哔哩频道，真实页面正常显示且画面实时更新。本次在 `rc.1` 上只做了这项冒烟验证，没有逐项复测其余站点、输入、音频、视频播放、登录保留或错误恢复。官方 DSH `0.3.0-rc.5` 兼容构建另行版本化、验收并发布。
 - **1.5.2 多语言**：英语、简体中文、韩语、俄语和西班牙语界面字典键集一致，语言切换与插件详情文档在隔离 DSH 环境中验证；英语已设为 GitHub 仓库首页。
